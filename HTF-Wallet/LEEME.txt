@@ -1,7 +1,17 @@
 HTF WALLET  -  LEEME
 =====================
 
+PARA QUE SIRVE
+  Billetera propia de uso diario: las claves son solo tuyas. Hasta 10 cuentas por red,
+  todas de la misma frase de 24 palabras, cada una con sus propias direcciones.
+  Usa una cuenta distinta para cada broker o fuente de ingresos: asi nada se mezcla y no
+  le das excusas al broker ("esa wallet aparece en otra cuenta / viene de otra fuente").
+  Ejemplos: depositar en tu broker desde su propia cuenta - recibir pagos en una cuenta solo
+  para cobrar y pasarlos a tu exchange - guardar en tu boveda y enviar a tu exchange cuando quieras.
+  Guia con imagenes: COMO-USAR.png (en esta carpeta) y el README del repositorio.
+
 Contenido
+  COMO-USAR.png            infografia: pasos, una cuenta por fuente y usos diarios
   Iniciar-HTF-Wallet.bat   lanzador para Windows (doble clic)
   iniciar-htf-wallet.sh    lanzador para Linux / Mac
   MANUAL-DE-USO.html       manual completo (abrilo con doble clic; se puede imprimir)
