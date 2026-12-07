@@ -65,7 +65,7 @@ for (const [mn, pp] of cases) {
   for (let i = 0; i < 10; i++) {
     const a = X.addressesFromSeed(seed, i), r = ref(mn, pp, i);
     for (const k of Object.keys(r)) { if (a[k] === r[k]) ok++; else { bad++; console.log('MISMATCH', k, 'acct', i, a[k], '!=', r[k]); } }
-    for (const k of Object.keys(a)) if (!(k in r)) { bad++; console.log('NO REF for', k); }
+    for (const k of Object.keys(a)) if (!(k in r) && !(k === 'xmr' && i > 0)) { bad++; console.log('NO REF for', k); } // Monero cuentas 2-10: monero.test.mjs (monero-ts)
   }
 }
 console.log(`direcciones: ${ok} coinciden, ${bad} fallan`);

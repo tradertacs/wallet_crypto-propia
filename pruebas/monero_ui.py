@@ -1,0 +1,43 @@
+# Prueba en Chrome: Monero en las 10 cuentas, "Ver clave" con altura, y ficha solo-vista en la cartera
+import asyncio, os, re, shutil, json
+from playwright.async_api import async_playwright
+HERE = os.path.dirname(os.path.abspath(__file__)); APP = 'file://' + os.path.join(HERE, '..', 'HTF-Wallet', 'app') + '/'
+CHROME = os.environ.get('CHROME') or shutil.which('google-chrome') or shutil.which('chromium'); os.makedirs(os.path.join(HERE, 'capturas'), exist_ok=True)
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+        ctx = await b.new_context(viewport={'width': 1280, 'height': 900}, bypass_csp=True); pg = await ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await pg.goto(APP + 'htf-wallet-multired.html#app-offline'); await pg.wait_for_function("!document.getElementById('gen').disabled", timeout=30000)
+        print('autotest generador:', await pg.text_content('#bTest'))
+        await pg.select_option('#acN', '10'); await pg.click('#gen'); await pg.wait_for_selector('#custom:not(.hidden)')
+        await pg.click('#accs button:nth-child(4)'); await pg.click('#nets button[data-net=xmr]'); await pg.wait_for_timeout(400)
+        print('cuenta 4 · Monero:', await pg.text_content('#addrTxt'))
+        await pg.evaluate("document.querySelectorAll('#dl details').forEach(d => d.open = true)"); await pg.click('#revKey'); await pg.wait_for_timeout(300)
+        print('Ver clave:', [x[:60] for x in await pg.eval_on_selector_all('#keyBox small', 'e => e.map(x => x.textContent)')])
+        alt = await pg.eval_on_selector_all('#keyBox code', 'e => e.map(x => x.textContent)'); print('altura mostrada:', alt[-1])
+        words = await pg.evaluate("entropyToMnemonic(S.entropy).split(' ')"); idx = await pg.evaluate("S.quizIdx")
+        for i, n in enumerate(idx): await pg.fill(f'#q{i}', words[n])
+        await pg.click('#qBtn'); await pg.evaluate("document.getElementById('encWrap').open = true")
+        await pg.fill('#pwA', 'App-Pass-2026'); await pg.fill('#pwA2', 'App-Pass-2026'); await pg.click('#genPw'); sendpw = await pg.input_value('#pw'); await pg.click('#encBtn')
+        await pg.wait_for_function("document.getElementById('encStatus').className.includes('ok')", timeout=60000)
+        vault, llave, ref = await pg.evaluate("[S.encJson, S.llave, [...Array(10).keys()].map(i => addressesFromSeed(S.seed, i).xmr)]")
+        print('bóveda guarda fecha de creación:', json.loads(vault)['htf'].get('created'))
+        await pg.route(re.compile(r'^https://'), lambda rt: rt.fulfill(status=503, body='x'))
+        await pg.goto(APP + 'htf-cartera.html'); await pg.wait_for_function("!document.getElementById('vGo').disabled", timeout=30000)
+        print('autotest cartera:', await pg.text_content('#bTest'))
+        await pg.evaluate("document.querySelector('#vPick details').open = true"); await pg.fill('#vTxt', vault); await pg.fill('#vPw', 'App-Pass-2026'); await pg.click('#vGo')
+        await pg.wait_for_selector('#app:not(.hidden)', timeout=30000); await pg.click('#accBar button:nth-child(4)'); await pg.wait_for_timeout(500)
+        print('cartera cuenta 4 Monero = generador:', (await pg.get_attribute('[data-card=xmr] .ad', 'title')) == ref[3])
+        await pg.click('[data-card=xmr] button:has-text("Solo-vista")'); await pg.wait_for_selector('#xD')
+        print('fecha precargada:', await pg.input_value('#xD'))
+        await pg.fill('.secret .xpw', sendpw); await pg.evaluate("document.querySelectorAll('.secret details').forEach(d => d.open = true)"); await pg.fill('.secret .xk', llave)
+        await pg.click('.vk'); await pg.wait_for_function("document.querySelector('.vo').className.includes('ok') || document.querySelector('.vo').className.includes('err')", timeout=60000)
+        print('ficha:', await pg.text_content('.vo')); ficha = await pg.input_value('.vr textarea')
+        print('ficha contiene las 10 cuentas correctas:', all(a in ficha for a in ref), '| no contiene clave de gasto ni frase:', 'gasto:' not in ficha.lower())
+        await pg.evaluate("document.querySelector('.vr details').open = true"); await pg.screenshot(path=os.path.join(HERE, 'capturas', 'monero-solo-vista.png'))
+        await pg.click('#mClose'); await pg.click('#logout')
+        await pg.click('#umode button[data-v=watch]'); await pg.fill('#aTxt', ref[0] + '\n' + ref[1] + '\n' + ref[1][:60] + 'Z' + ref[1][61:]); await pg.click('#aGo'); await pg.wait_for_timeout(500)
+        print('solo ver: cuentas Monero aceptadas (2 válidas + 1 alterada):', await pg.evaluate("S.all.filter(a => a.xmr).length"))
+        print('errores JS:', errs); await b.close()
+asyncio.run(main())

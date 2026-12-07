@@ -47,6 +47,10 @@ Novedades de esta version (estilo Web 2.0 + blindaje)
     comparacion de la verificacion en tiempo constante.
   - Bitcoin/Litecoin: se rechaza una tarifa anormal (>1000 sat/vB) informada por el servidor.
   - Las wallets guardadas en el generador ya no dejan la lista de direcciones en texto plano.
+  - MONERO: 10 cuentas (subdirecciones estandar 8...). En la cartera, boton "Solo-vista (Feather)":
+    arma la ficha (direccion principal + clave de vista + altura de restauracion + 10 cuentas) para
+    ver el saldo EXACTO en Feather sin poder mover fondos. Para enviar: Feather con las 25 palabras.
+    Verificado contra monero-ts (la libreria oficial de Monero).
 
 Telefonos
   El lanzador solo funciona en PC. En Android abri el .html con Chrome (modo avion para crear).

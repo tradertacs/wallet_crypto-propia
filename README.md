@@ -31,7 +31,7 @@ HTF Wallet es una billetera **propia, para el uso de todos los días**. Las clav
 | **Lanzador** (`Iniciar-HTF-Wallet.bat` / `iniciar-htf-wallet.sh`) | Abre cada pieza como app, en un perfil aislado y sin extensiones, y comprueba que nada fue alterado | — |
 
 **Redes:** BNB Smart Chain, Ethereum, Arbitrum, Base, Optimism, Polygon, TRON, Bitcoin, Litecoin, Solana, NEAR, XRP, Stellar, TON, Sui, Aptos, Zcash y Monero. Incluye USDT y USDC en las redes principales.
-**Enviar desde la cartera:** EVM (BSC, Ethereum, Arbitrum, Base, Optimism, Polygon y sus tokens), TRON (TRX y USDT TRC20), Bitcoin, Litecoin, Solana (SOL) y NEAR. En las demás redes podés ver el saldo y recibir; para enviar se importa la clave en la app oficial de esa red.
+**Enviar desde la cartera:** EVM (BSC, Ethereum, Arbitrum, Base, Optimism, Polygon y sus tokens), TRON (TRX y USDT TRC20), Bitcoin, Litecoin, Solana (SOL) y NEAR. En las demás redes podés ver el saldo y recibir; para enviar se importa la clave en la app oficial de esa red. **Monero:** 10 cuentas (subdirecciones estándar), saldo exacto con Feather solo-vista y envío desde Feather.
 
 ---
 
@@ -93,6 +93,20 @@ Tocá **Enviar**, elegí el activo, pegá el destino y el monto, y tocá **Revis
 
 **Montos grandes:** en "¿Cómo querés firmar?" elegí **"Después, en un dispositivo SIN conexión"**. Se guarda una solicitud. La firmás en una PC sin internet (lanzador → **[2] FIRMAR SIN CONEXIÓN**) y transmitís el archivo firmado con **"Transmitir firmada"**.
 
+### Monero: ver el saldo exacto y enviar
+Monero oculta los saldos: con la dirección sola nadie (ni la cartera) puede verlos. Para eso está **Feather Wallet** en modo **solo-vista**:
+
+1. En la tarjeta de Monero tocá **Solo-vista (Feather)**. Te pide la contraseña de ENVÍO y la llave 2FA (solo para calcular la clave de vista).
+2. Te arma la **ficha**: dirección principal, **clave de vista**, **altura de restauración** (sale de la fecha en que creaste la wallet, así Feather no escanea desde 2014) y las direcciones de las **10 cuentas**. La clave de gasto **no** aparece.
+3. En Feather: **Restaurar desde claves** → dirección principal + clave de vista, **sin clave de gasto**, y la altura. Ves el saldo exacto y cada depósito de las 10 cuentas, **sin poder mover nada**.
+4. **Para enviar Monero:** abrí Feather con la **frase Monero de 25 palabras** (generador → Monero → *Ver clave de esta red*).
+
+![Monero solo-vista para Feather](docs/08-monero-solo-vista.png)
+
+- **Las 10 cuentas también en Monero:** la cuenta N usa la subdirección estándar (N-1, 0), con direcciones que empiezan con `8…`. La cuenta 1 es la dirección principal (`4…`). Feather y Monero GUI las encuentran solas.
+- **Solo-vista ve todo lo que ENTRA.** Lo que sale se ve exacto en la billetera completa, la de las 25 palabras.
+- **La ficha no mueve fondos, pero es privada:** quien la tenga ve tus movimientos. No la subas a la nube.
+
 ### 7 · Modo privado y cierre
 El **ojo** de arriba oculta saldos y direcciones para compartir pantalla o grabar. **Cerrar sesión** borra todo de la memoria.
 
@@ -122,7 +136,7 @@ El **ojo** de arriba oculta saldos y direcciones para compartir pantalla o graba
 | Direcciones: 18 redes × 10 cuentas × 6 frases, con y sin palabra 25, contra librerías de referencia (ethers, bitcoinjs, noble, Stellar, Ripple, TON, Sui, Aptos) | 672 / 672 en el generador y 672 / 672 en la cartera |
 | Firmas: ECDSA RFC 6979, EVM EIP-155, BTC/LTC P2WPKH, TRON, Solana y NEAR | 1007 / 1007 |
 | Bóveda: contraseña errónea, llave ajena, archivo alterado, compatibilidad keystore v3 ↔ ethers | 16 / 16 |
-| Monero: frase de 25 palabras | 20 / 20 |
+| Monero contra **monero-ts** (la librería oficial wallet2): clave de vista, frase de 25 palabras, dirección principal, las 10 cuentas (subdirecciones), ficha solo-vista, validador de direcciones y altura de restauración contra bloques reales | 680 / 680 |
 | Bóvedas manipuladas para colgar la app | 9 / 9 rechazadas al instante |
 | Punta a punta en Chrome: crear → cifrar → abrir → enviar BNB y BTC → firmas verificadas con ethers y bitcoinjs | OK |
 

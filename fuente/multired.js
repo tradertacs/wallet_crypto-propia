@@ -2584,6 +2584,43 @@ function xmrB58(data) {
   return out;
 }
 function xmrAddress(k) { const d = cat(new Uint8Array([0x12]), k.pubSpend, k.pubView); return xmrB58(cat(d, keccak256(d).slice(0, 4))); }
+// Monero: subdirecciones estándar (cuenta «major», índice «minor»). Feather y Monero GUI las encuentran solas al restaurar la frase de 25 palabras
+// o al abrir una billetera solo-vista (dirección principal + clave de vista). m = Hs("SubAddr\0" ‖ a ‖ major ‖ minor) · D = (b+m)·G · C = a·D
+const u32x = n => new Uint8Array([n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]);
+function xmrSubaddress(k, major, minor = 0) {
+  if (!(Number.isInteger(major) && major >= 0 && major < 1000 && Number.isInteger(minor) && minor >= 0 && minor < 100000)) throw new Error('Índice de subdirección Monero inválido');
+  if (!major && !minor) return xmrAddress(k);
+  const m = le2n(keccak256(cat(utf8('SubAddr'), new Uint8Array([0]), k.view, u32x(major), u32x(minor)))) % EL;
+  const d = (le2n(k.spend) + m) % EL, data = cat(new Uint8Array([0x2a]), eenc(emul(d)), eenc(emul(le2n(k.view) * d % EL)));
+  return xmrB58(cat(data, keccak256(data).slice(0, 4)));
+}
+// Valida una dirección Monero (principal «4…» o subdirección «8…»): alfabeto, largo, prefijo de red y suma de control
+function xmrCheckAddr(s) {
+  s = String(s || '').trim(); if (s.length !== 95 || !/^[48][1-9A-HJ-NP-Za-km-z]+$/.test(s)) return null;
+  const out = [];
+  for (let i = 0; i < s.length; i += 11) {
+    const blk = s.slice(i, i + 11), len = XMR_ENC.indexOf(blk.length); if (len < 1) return null;
+    let n = 0n; for (const c of blk) { const v = B58.indexOf(c); if (v < 0) return null; n = n * 58n + BigInt(v); }
+    if (n >= 1n << BigInt(8 * len)) return null;
+    for (let j = len - 1; j >= 0; j--) out.push(Number((n >> BigInt(8 * j)) & 255n));
+  }
+  const b = Uint8Array.from(out); if (b.length !== 69 || (b[0] !== 0x12 && b[0] !== 0x2a)) return null;
+  const c = keccak256(b.slice(0, 65)).slice(0, 4); if (!c.every((v, i) => v === b[65 + i])) return null;
+  return { sub: b[0] === 0x2a, spend: b.slice(1, 33), view: b.slice(33, 65) };
+}
+// Altura de restauración aproximada a partir de una fecha (siempre un poco ANTES: así Feather no se saltea nada).
+// Referencia real: bloque 3636176 = 2026-03-23 02:47:33 UTC (≈120 s por bloque). Margen de 2 días hacia atrás.
+const XMR_REF = [3636176, 1774234053];
+function xmrRestoreHeight(date) {
+  const t = Math.floor(new Date(date).getTime() / 1000); if (!Number.isFinite(t)) throw new Error('Fecha inválida');
+  const dt = t - XMR_REF[1]; return Math.max(1, XMR_REF[0] + Math.floor(dt / (dt >= 0 ? 121 : 119)) - 1440);
+}
+// Ficha para abrir una billetera SOLO-VISTA en Feather (ve el saldo; no puede mover fondos)
+function xmrViewOnly(seed, date) {
+  const m = xmrSpendFromSeed(seed), k = xmrKeys(m), o = { address: xmrAddress(k), view: hex(k.view), height: xmrRestoreHeight(date), accounts: [] };
+  for (let i = 0; i < MAXACC; i++) o.accounts.push(xmrSubaddress(k, i, 0));
+  zero(m); zero(k.spend); zero(k.view); return o;
+}
 function xmrMnemonic(spend) { // 24 palabras + palabra de control (formato estándar de Monero)
   const n = XMRW.length, w = []; const dv = new DataView(spend.buffer, spend.byteOffset, 32);
   for (let i = 0; i < 8; i++) {
@@ -2643,7 +2680,7 @@ function evmFromPriv(pk) {
   const Q = pmul(b2n(pk)), pub = new Uint8Array(64); pub.set(big2bytes(Q[0]), 0); pub.set(big2bytes(Q[1]), 32);
   return checksum(hex(keccak256(pub).slice(12)));
 }
-// Cuentas 1–10 de la misma frase (la cuenta 1 = índice 0 = la de siempre). Zcash y Monero: solo la cuenta 1.
+// Cuentas 1–10 de la misma frase (la cuenta 1 = índice 0 = la de siempre). Zcash: solo la cuenta 1. Monero: cuenta N = subdirección estándar (N-1, 0).
 const MAXACC = 10;
 function pathAt(fam, i) {
   if (!(i >= 0 && i < MAXACC)) throw new Error('Cuenta fuera de rango');
@@ -2673,7 +2710,7 @@ function addressesFromSeed(seed, i = 0) {
   const s = slip10Ed(seed, pathAt('sol', i)); a.sol = b58(ed25519Pub(s)); zero(s);
   const tn = slip10Ed(seed, pathAt('ton', i)); a.ton = tonAddress(ed25519Pub(tn)); zero(tn);
   const nr = slip10Ed(seed, pathAt('near', i)); a.near = hex(ed25519Pub(nr)); zero(nr);
-  if (i === 0) { const m = xmrSpendFromSeed(seed), k = xmrKeys(m); a.xmr = xmrAddress(k); zero(m); zero(k.spend); zero(k.view); }
+  { const m = xmrSpendFromSeed(seed), k = xmrKeys(m); a.xmr = xmrSubaddress(k, i, 0); zero(m); zero(k.spend); zero(k.view); }
   return a;
 }
 function keysFromSeed(seed, net, i = 0) { // formato nativo de cada red, listo para importar
@@ -2691,7 +2728,8 @@ function keysFromSeed(seed, net, i = 0) { // formato nativo de cada red, listo p
   if (net === 'ton') { const k = slip10Ed(seed, pathAt('ton', i)), o = [['Clave privada (hex, 32 bytes)', hex(k)]]; zero(k); return o; }
   if (net === 'near') { const k = slip10Ed(seed, pathAt('near', i)), pub = ed25519Pub(k), o = [['Clave privada (formato NEAR CLI/wallets)', 'ed25519:' + b58(cat(k, pub))], ['Semilla (hex, 32 bytes)', hex(k)]]; zero(k); return o; }
   if (net === 'xmr') {
-    const m = xmrSpendFromSeed(seed), k = xmrKeys(m), o = [['Frase Monero de 25 palabras', xmrMnemonic(k.spend)], ['Clave de gasto (hex)', hex(k.spend)], ['Clave de vista (hex)', hex(k.view)]]; zero(m); zero(k.spend); zero(k.view); return o;
+    const m = xmrSpendFromSeed(seed), k = xmrKeys(m), o = [['Frase Monero de 25 palabras', xmrMnemonic(k.spend)], ['Clave de gasto (hex)', hex(k.spend)], ['Clave de vista (hex)', hex(k.view)], ['Dirección principal (para Feather solo-vista)', xmrAddress(k)]];
+    if (i > 0) o.push(['Dirección de esta cuenta (subdirección ' + i + ',0)', xmrSubaddress(k, i, 0)]); zero(m); zero(k.spend); zero(k.view); return o;
   }
   throw new Error('red desconocida');
 }
@@ -3396,6 +3434,7 @@ async function selfTest() {
     if (hex(sha256(new Uint8Array())) !== 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' || hex(sha256(new TextEncoder().encode('abc'))) !== 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad') f.push('SHA-256');
     if (tronAddress('0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf') !== 'TMVQGm1qAQYVdetCeGRRkTWYYrLXuHK2HC' || tronAddress('0x2c7536E3605D9C16a7a3D7b1898e529396a65c23') !== 'TE2H9hWjzYdwzDFRJfx9BFhr4MmjH1CHaz') f.push('dirección TRON');
     if (hex(crypto.getRandomValues(new Uint8Array(32))) === hex(crypto.getRandomValues(new Uint8Array(32)))) f.push('aleatoriedad');
+    { const xk = xmrKeys(fromHex('77916d0cd56ed1920aef6ca56d8a41bac915b68e4c46a589e0956e27a7b77404')); if (hex(xk.view) !== '24e12ae3ca29f89ec8cb9e81b4a2fe5c00f1eba2bdba1ce582897a272c943b03' || xmrAddress(xk) !== '4AX6hSULkesCJAwNUz6Vsi4C5BzYoBssv8fM6rEUNdzYUMQb93TV3nu6UHMnEQLiPjZFHs8D94iLf3FVKgQFpDmFHW8UcqJ' || xmrSubaddress(xk, 1, 0) !== '8A9aQKYvCRaj7TwZ7nhXFKTk7KC9EG7mo1QA4bintBLiHAswpWRtex1VWVK4pCt2SqHLn3uWFtqqEBx5SAymYwuoRzePC53' || !xmrCheckAddr(xmrSubaddress(xk, 9, 0))) f.push('Monero'); }
     if (hex(sha512(utf8('abc'))) !== 'ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f') f.push('SHA-512');
     if (hex(ripemd160(utf8('abc'))) !== '8eb208f7e05d987a9b044a8e98c6b087f15a0bfc' || hex(ripemd160(new Uint8Array())) !== '9c1185a5c5e9fc54612808977ee8f548b2258d31') f.push('RIPEMD-160');
     const one = fromHex('00'.repeat(31) + '01');
@@ -3480,7 +3519,7 @@ function cardData(net, withVis) {
   const T = NETS[net], seed = S.kind === 'seed';
   const d = {
     address: netAddr(net), created: S.created, stamp: S.stamp,
-    info: seed ? (S.count > 1 ? 'CUENTA ' + (S.acct + 1) + ' DE ' + S.count + ' · ' : '') + 'UNA FRASE · ' + (S.acct ? '16' : '18') + ' REDES · 1 CONTRASEÑA' : 'MISMA CLAVE: REDES EVM (0x…) Y TRON (T…)',
+    info: seed ? (S.count > 1 ? 'CUENTA ' + (S.acct + 1) + ' DE ' + S.count + ' · ' : '') + 'UNA FRASE · ' + (S.acct ? '17' : '18') + ' REDES · 1 CONTRASEÑA' : 'MISMA CLAVE: REDES EVM (0x…) Y TRON (T…)',
     hint: seed ? (S.hasPass ? 'Para restaurar: escaneá el QR, guardá el texto como .json y abrilo en este generador con tu contraseña y tu frase extra.' : 'Para restaurar: escaneá el QR, guardá el texto como .json y abrilo en este generador con tu contraseña. Las 24 palabras restauran todo igual.')
       : (T.fam === 'tron' ? 'Para restaurar: escaneá el QR, guardá el texto como .json, abrilo en el generador HTF y luego importá la clave en TronLink.' : 'Para restaurar: escaneá el QR, guardá el texto como .json e importalo en MetaMask o en el generador HTF.')
   };
@@ -3534,7 +3573,7 @@ function renderAccs() {
     b.onclick = () => { S.acct = i; S.addrs = addressesFromSeed(S.seed, i); if (!netAddr(S.net)) S.net = 'bsc'; hideReveal(); applyTheme(); renderAccs(); redraw(); };
     box.appendChild(b);
   }
-  $('accTxt').textContent = 'Cuenta ' + (S.acct + 1) + ' de ' + S.count + ' · cada cuenta tiene su propia dirección y clave en cada red (Zcash y Monero: solo la cuenta 1).';
+  $('accTxt').textContent = 'Cuenta ' + (S.acct + 1) + ' de ' + S.count + ' · cada cuenta tiene su propia dirección y clave en cada red (Zcash: solo la cuenta 1; Monero: una subdirección por cuenta).';
 }
 function refreshNets() {
   document.querySelectorAll('#nets button').forEach(b => {
@@ -3708,7 +3747,7 @@ $('encBtn').onclick = async () => {
       try { ks = S.kind === 'seed' ? await vaultSeal2(payload, addressesFromSeed(S.seed, 0).evm, pw, L, n) : await keystoreScrypt(payload, S.addrs.evm, pw, rand, n); break; } catch (e) { if (!(e instanceof RangeError)) throw e; }
     }
     if (!ks) throw new Error('Este dispositivo no tiene memoria suficiente para cifrar. Probá en una computadora.');
-    if (S.kind === 'seed') ks.htf = { v: 1, kind: 'seed', words: payload.length * 3 / 4, pp: S.hasPass, accts: S.count };
+    if (S.kind === 'seed') ks.htf = { v: 1, kind: 'seed', words: payload.length * 3 / 4, pp: S.hasPass, accts: S.count, created: S.created };
     const va = viewAccts(); ks.htfview = await viewSeal(va, pwA, ks.address);
     const vb = await viewOpen(ks.htfview, pwA, ks.address); if (JSON.stringify(vb) !== JSON.stringify(va)) throw new Error('La verificación de la contraseña de la app falló.');
     const back = await vaultDecrypt(JSON.stringify(ks), pw, LS); zero(L);
@@ -3822,8 +3861,9 @@ async function buildFiles(onProgress) {
     '- BSC, Ethereum, Arbitrum, Base, Optimism y Polygon comparten la misma dirección (0x…).',
     '- USDT (TRON, BNB, TON, Solana, NEAR) y USDC (BNB) son tokens: usan la misma dirección y la misma clave que su red. Por eso no tienen respaldo propio. Para mover tokens hace falta algo de la moneda de la red (TRX, BNB, TON, SOL, NEAR) para la comisión.',
     seed ? '- Rutas de la cuenta N (N = 1 a 10, índice i = N-1): EVM m/44\'/60\'/0\'/0/i · TRON m/44\'/195\'/0\'/0/i · Bitcoin m/84\'/0\'/0\'/0/i (SegWit bc1q…) · Litecoin m/84\'/2\'/0\'/0/i (ltc1q…) · XRP m/44\'/144\'/0\'/0/i · Stellar m/44\'/148\'/i\' · Solana m/44\'/501\'/i\'/0\' · TON m/44\'/607\'/i\' · NEAR m/44\'/397\'/i\'. Zcash m/44\'/133\'/0\'/0/0 y Monero: solo la cuenta 1.' : '',
-    seed ? '- Monero: clave propia derivada de la frase; se restaura con la frase Monero de 25 palabras o las claves (menú “Ver clave de esta red” en el generador).' : '',
-    '- Para VER EL SALDO abrí esta lista en un dispositivo con internet y tocá los enlaces “saldo”: solo se envía la dirección pública, nunca claves. Monero no permite ver el saldo solo con la dirección.',
+    seed ? '- Monero: clave propia derivada de la frase; se restaura con la frase Monero de 25 palabras o las claves (menú “Ver clave de esta red” en el generador). La cuenta N usa la subdirección estándar (N-1, 0): Feather y Monero GUI la ven sola.' : '',
+    seed ? '- Monero, ver el saldo exacto: abrí Feather → Billetera solo-vista con la dirección principal, la clave de vista y la altura de restauración (generador → Monero → “Ver clave de esta red”). Solo-vista NO puede mover fondos.' : '',
+    '- Para VER EL SALDO abrí esta lista en un dispositivo con internet y tocá los enlaces “saldo”: solo se envía la dirección pública, nunca claves. Monero: el saldo se ve con Feather en modo solo-vista (ver arriba).',
     '- Zcash: es una dirección transparente (pública y rastreable), no blindada.',
     '- Para restaurar: abrí el generador HTF sin conexión → “Ya tengo una wallet” → “Respaldo cifrado” → pegá el contenido de boveda-cifrada.json y su contraseña. Se restauran todas las cuentas.',
     S.hasPass ? '- Esta wallet usa FRASE EXTRA (palabra 25). Sin ella ni las 24 palabras ni la bóveda abren la wallet. No está en ningún archivo.' : '',
@@ -3879,7 +3919,8 @@ $('revWords').onclick = () => {
 $('revKey').onclick = () => {
   if (!confirm('Vas a ver la clave privada de esta red en pantalla. ¿Continuar?')) return;
   hideReveal(); const box = $('keyBox');
-  const ks = S.kind === 'seed' ? keysFromSeed(S.seed, NETS[S.net].fam) : [['Clave privada (hex)', hex(S.raw)]];
+  const ks = S.kind === 'seed' ? keysFromSeed(S.seed, NETS[S.net].fam, NETS[S.net].fam === 'xmr' ? S.acct : 0) : [['Clave privada (hex)', hex(S.raw)]];
+  if (S.kind === 'seed' && NETS[S.net].fam === 'xmr') ks.push(['Altura de restauración (Feather / Monero GUI) · creada ' + S.created, String(xmrRestoreHeight(S.created + 'T00:00:00Z'))]);
   for (const [lab, val] of ks) {
     const d = document.createElement('div'), s = document.createElement('small'), c = document.createElement('code');
     s.textContent = lab; c.textContent = val; d.append(s, c); box.appendChild(d);

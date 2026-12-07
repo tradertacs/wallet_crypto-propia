@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3cA2jKQlVQpvpaPNV7a/xi3EXDZCQemSIxGVXHYR1S4='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.blockchair.com https://api.mainnet-beta.solana.com https://api.trongrid.io https://arb1.arbitrum.io https://arbitrum-one-rpc.publicnode.com https://base-rpc.publicnode.com https://bsc-dataseed.binance.org https://bsc-rpc.publicnode.com https://eth.llamarpc.com https://ethereum-rpc.publicnode.com https://free.rpc.fastnear.com https://fullnode.mainnet.aptoslabs.com https://fullnode.mainnet.sui.io https://horizon.stellar.org https://litecoinspace.org https://mainnet.base.org https://mainnet.optimism.io https://mempool.space https://optimism-rpc.publicnode.com https://polygon-bor-rpc.publicnode.com https://polygon-rpc.com https://rpc.mainnet.near.org https://s1.ripple.com:51234 https://solana-rpc.publicnode.com https://toncenter.com https://xrplcluster.com; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Tbi+RLMeb22qCOn7DL4RXcnAHQEcA9qikw8dIdm1c3k='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.blockchair.com https://api.mainnet-beta.solana.com https://api.trongrid.io https://arb1.arbitrum.io https://arbitrum-one-rpc.publicnode.com https://base-rpc.publicnode.com https://bsc-dataseed.binance.org https://bsc-rpc.publicnode.com https://eth.llamarpc.com https://ethereum-rpc.publicnode.com https://free.rpc.fastnear.com https://fullnode.mainnet.aptoslabs.com https://fullnode.mainnet.sui.io https://horizon.stellar.org https://litecoinspace.org https://mainnet.base.org https://mainnet.optimism.io https://mempool.space https://optimism-rpc.publicnode.com https://polygon-bor-rpc.publicnode.com https://polygon-rpc.com https://rpc.mainnet.near.org https://s1.ripple.com:51234 https://solana-rpc.publicnode.com https://toncenter.com https://xrplcluster.com; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#24272b">
@@ -248,8 +248,8 @@ textarea.out{width:100%;font:11.5px var(--mono);margin-top:8px}
 .send input[type=file],.secret input[type=file]{width:100%}
 .unlockwrap{max-width:560px;margin:0 auto}
 .secbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.hint{display:flex;gap:10px;align-items:flex-start;padding:10px 13px;border-radius:var(--r2);background:linear-gradient(#f3f8ff,#e1eefd);border:1px solid #a9c8ee;color:#2b3f5a;font-size:12px;margin-top:14px}
-.hint::before{content:"i";flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid #13508f;background:var(--gloss),linear-gradient(#7cc0ff,#2a7de1);color:#fff;font:bold italic 11px/1 Georgia,serif}
+.hint{display:block;position:relative;padding:10px 13px 10px 40px;border-radius:var(--r2);background:linear-gradient(#f3f8ff,#e1eefd);border:1px solid #a9c8ee;color:#2b3f5a;font-size:12px;margin-top:14px}
+.hint::before{content:"i";position:absolute;left:12px;top:10px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid #13508f;background:var(--gloss),linear-gradient(#7cc0ff,#2a7de1);color:#fff;font:bold italic 11px/1 Georgia,serif}
 
 /* ---------- responsive ---------- */
 @media (max-width:900px){.work{grid-template-columns:1fr}.work > .card:last-child{position:static!important}}
@@ -338,7 +338,7 @@ textarea.out{width:100%;font:11.5px var(--mono);margin-top:8px}
   </div>
   <div id="accWrap" class="hidden card" style="padding:14px"><div class="seg accs" id="accBar" style="margin:0"></div><div class="mini" id="accTxt" style="margin-top:8px"></div></div>
   <div id="cards" class="grid"></div>
-  <div class="hint">Probá siempre con un monto chico primero. Si un saldo dice “No se pudo leer”, el servidor público estuvo ocupado: tocá “Actualizar”. Monero no se puede ver ni enviar con solo la dirección. TON, XRP, Stellar, Sui, Aptos y Zcash: ver saldo y recibir; el envío se hace en su app importando la clave. Solana se firma solo en el momento (vence en ~1 minuto). “Explorador” copia el enlace para tu navegador normal.</div>
+  <div class="hint">Probá siempre con un monto chico primero. Si un saldo dice “No se pudo leer”, el servidor público estuvo ocupado: tocá “Actualizar”. Monero: el saldo exacto se ve con “Solo-vista (Feather)” y se envía desde Feather. TON, XRP, Stellar, Sui, Aptos y Zcash: ver saldo y recibir; el envío se hace en su app importando la clave. Solana se firma solo en el momento (vence en ~1 minuto). “Explorador” copia el enlace para tu navegador normal.</div>
 </section>
 
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mbox"><div class="mh"><b id="mTitle"></b><button id="mClose" aria-label="Cerrar">✕</button></div><div id="mBody"></div></div></div>
@@ -2931,6 +2931,43 @@ function xmrB58(data) {
   return out;
 }
 function xmrAddress(k) { const d = cat(new Uint8Array([0x12]), k.pubSpend, k.pubView); return xmrB58(cat(d, keccak256(d).slice(0, 4))); }
+// Monero: subdirecciones estándar (cuenta «major», índice «minor»). Feather y Monero GUI las encuentran solas al restaurar la frase de 25 palabras
+// o al abrir una billetera solo-vista (dirección principal + clave de vista). m = Hs("SubAddr\0" ‖ a ‖ major ‖ minor) · D = (b+m)·G · C = a·D
+const u32x = n => new Uint8Array([n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]);
+function xmrSubaddress(k, major, minor = 0) {
+  if (!(Number.isInteger(major) && major >= 0 && major < 1000 && Number.isInteger(minor) && minor >= 0 && minor < 100000)) throw new Error('Índice de subdirección Monero inválido');
+  if (!major && !minor) return xmrAddress(k);
+  const m = le2n(keccak256(cat(utf8('SubAddr'), new Uint8Array([0]), k.view, u32x(major), u32x(minor)))) % EL;
+  const d = (le2n(k.spend) + m) % EL, data = cat(new Uint8Array([0x2a]), eenc(emul(d)), eenc(emul(le2n(k.view) * d % EL)));
+  return xmrB58(cat(data, keccak256(data).slice(0, 4)));
+}
+// Valida una dirección Monero (principal «4…» o subdirección «8…»): alfabeto, largo, prefijo de red y suma de control
+function xmrCheckAddr(s) {
+  s = String(s || '').trim(); if (s.length !== 95 || !/^[48][1-9A-HJ-NP-Za-km-z]+$/.test(s)) return null;
+  const out = [];
+  for (let i = 0; i < s.length; i += 11) {
+    const blk = s.slice(i, i + 11), len = XMR_ENC.indexOf(blk.length); if (len < 1) return null;
+    let n = 0n; for (const c of blk) { const v = B58.indexOf(c); if (v < 0) return null; n = n * 58n + BigInt(v); }
+    if (n >= 1n << BigInt(8 * len)) return null;
+    for (let j = len - 1; j >= 0; j--) out.push(Number((n >> BigInt(8 * j)) & 255n));
+  }
+  const b = Uint8Array.from(out); if (b.length !== 69 || (b[0] !== 0x12 && b[0] !== 0x2a)) return null;
+  const c = keccak256(b.slice(0, 65)).slice(0, 4); if (!c.every((v, i) => v === b[65 + i])) return null;
+  return { sub: b[0] === 0x2a, spend: b.slice(1, 33), view: b.slice(33, 65) };
+}
+// Altura de restauración aproximada a partir de una fecha (siempre un poco ANTES: así Feather no se saltea nada).
+// Referencia real: bloque 3636176 = 2026-03-23 02:47:33 UTC (≈120 s por bloque). Margen de 2 días hacia atrás.
+const XMR_REF = [3636176, 1774234053];
+function xmrRestoreHeight(date) {
+  const t = Math.floor(new Date(date).getTime() / 1000); if (!Number.isFinite(t)) throw new Error('Fecha inválida');
+  const dt = t - XMR_REF[1]; return Math.max(1, XMR_REF[0] + Math.floor(dt / (dt >= 0 ? 121 : 119)) - 1440);
+}
+// Ficha para abrir una billetera SOLO-VISTA en Feather (ve el saldo; no puede mover fondos)
+function xmrViewOnly(seed, date) {
+  const m = xmrSpendFromSeed(seed), k = xmrKeys(m), o = { address: xmrAddress(k), view: hex(k.view), height: xmrRestoreHeight(date), accounts: [] };
+  for (let i = 0; i < MAXACC; i++) o.accounts.push(xmrSubaddress(k, i, 0));
+  zero(m); zero(k.spend); zero(k.view); return o;
+}
 function xmrMnemonic(spend) { // 24 palabras + palabra de control (formato estándar de Monero)
   const n = XMRW.length, w = []; const dv = new DataView(spend.buffer, spend.byteOffset, 32);
   for (let i = 0; i < 8; i++) {
@@ -2990,7 +3027,7 @@ function evmFromPriv(pk) {
   const Q = pmul(b2n(pk)), pub = new Uint8Array(64); pub.set(big2bytes(Q[0]), 0); pub.set(big2bytes(Q[1]), 32);
   return checksum(hex(keccak256(pub).slice(12)));
 }
-// Cuentas 1–10 de la misma frase (la cuenta 1 = índice 0 = la de siempre). Zcash y Monero: solo la cuenta 1.
+// Cuentas 1–10 de la misma frase (la cuenta 1 = índice 0 = la de siempre). Zcash: solo la cuenta 1. Monero: cuenta N = subdirección estándar (N-1, 0).
 const MAXACC = 10;
 function pathAt(fam, i) {
   if (!(i >= 0 && i < MAXACC)) throw new Error('Cuenta fuera de rango');
@@ -3020,7 +3057,7 @@ function addressesFromSeed(seed, i = 0) {
   const s = slip10Ed(seed, pathAt('sol', i)); a.sol = b58(ed25519Pub(s)); zero(s);
   const tn = slip10Ed(seed, pathAt('ton', i)); a.ton = tonAddress(ed25519Pub(tn)); zero(tn);
   const nr = slip10Ed(seed, pathAt('near', i)); a.near = hex(ed25519Pub(nr)); zero(nr);
-  if (i === 0) { const m = xmrSpendFromSeed(seed), k = xmrKeys(m); a.xmr = xmrAddress(k); zero(m); zero(k.spend); zero(k.view); }
+  { const m = xmrSpendFromSeed(seed), k = xmrKeys(m); a.xmr = xmrSubaddress(k, i, 0); zero(m); zero(k.spend); zero(k.view); }
   return a;
 }
 function keysFromSeed(seed, net, i = 0) { // formato nativo de cada red, listo para importar
@@ -3038,7 +3075,8 @@ function keysFromSeed(seed, net, i = 0) { // formato nativo de cada red, listo p
   if (net === 'ton') { const k = slip10Ed(seed, pathAt('ton', i)), o = [['Clave privada (hex, 32 bytes)', hex(k)]]; zero(k); return o; }
   if (net === 'near') { const k = slip10Ed(seed, pathAt('near', i)), pub = ed25519Pub(k), o = [['Clave privada (formato NEAR CLI/wallets)', 'ed25519:' + b58(cat(k, pub))], ['Semilla (hex, 32 bytes)', hex(k)]]; zero(k); return o; }
   if (net === 'xmr') {
-    const m = xmrSpendFromSeed(seed), k = xmrKeys(m), o = [['Frase Monero de 25 palabras', xmrMnemonic(k.spend)], ['Clave de gasto (hex)', hex(k.spend)], ['Clave de vista (hex)', hex(k.view)]]; zero(m); zero(k.spend); zero(k.view); return o;
+    const m = xmrSpendFromSeed(seed), k = xmrKeys(m), o = [['Frase Monero de 25 palabras', xmrMnemonic(k.spend)], ['Clave de gasto (hex)', hex(k.spend)], ['Clave de vista (hex)', hex(k.view)], ['Dirección principal (para Feather solo-vista)', xmrAddress(k)]];
+    if (i > 0) o.push(['Dirección de esta cuenta (subdirección ' + i + ',0)', xmrSubaddress(k, i, 0)]); zero(m); zero(k.spend); zero(k.view); return o;
   }
   throw new Error('red desconocida');
 }
@@ -3520,7 +3558,7 @@ const NET = {
   sui:  { fam: 'sui', label: 'Sui', short: 'SUI', native: 'SUI', dec: 9, ex: 'https://suiscan.xyz/mainnet/tx/', exa: 'https://suiscan.xyz/mainnet/account/', c: '#4DA2FF', noSend: 'El envío desde Sui todavía no está en esta versión: usá Slush/Sui Wallet importando tu clave «suiprivkey…» (en el generador, «Ver clave de esta red»).' },
   apt:  { fam: 'apt', label: 'Aptos', short: 'APT', native: 'APT', dec: 8, exa: 'https://explorer.aptoslabs.com/account/', c: '#111111', note: 'Una cuenta Aptos nueva se crea sola al recibir el primer depósito.', noSend: 'El envío desde Aptos todavía no está en esta versión: usá Petra importando tu clave privada (en el generador, «Ver clave de esta red»).' },
   zec:  { fam: 'zec', label: 'Zcash (transparente)', short: 'ZEC', native: 'ZEC', dec: 8, exa: 'https://blockchair.com/zcash/address/', c: '#F4B728', note: 'Dirección transparente t1…: recibe desde cualquier exchange. Para enviar, importá la clave WIF en Zashi o YWallet.', noSend: 'El envío desde Zcash todavía no está en esta versión. Forma segura de enviar: en el generador «Ver clave de esta red» → importá la clave WIF (transparente) en Zashi o YWallet, que también te dejan blindar (ocultar) los fondos.' },
-  xmr:  { fam: 'xmr', label: 'Monero', short: 'XMR', native: 'XMR', dec: 12, c: '#FF6600', noSend: 'Monero no permite ver saldo ni enviar con solo la dirección. Importá la frase de 25 palabras en Feather o Monero GUI.', noBal: true }
+  xmr:  { fam: 'xmr', label: 'Monero', short: 'XMR', native: 'XMR', dec: 12, c: '#FF6600', noSend: 'Para enviar Monero: abrí Feather con tu frase Monero de 25 palabras (generador → Monero → «Ver clave de esta red»). Feather firma con anillos y pruebas de Monero; esta cartera no lo hace.', noBal: true }
 };
 for (const [id, c] of Object.entries(NET)) {
   if (c.fam === 'evm') { c.ex = c.ex + '/tx/'; c.exa = c.ex.replace('/tx/', '/address/'); }
@@ -3669,7 +3707,7 @@ const refreshAll = () => Promise.all(Object.keys(NET).filter(i => shown(i) && !N
 const grp = (a, k = 4) => (a.length < 26 || a.includes('.')) ? a : a.length > 48 ? a.replace(new RegExp('(.{' + 24 + '})', 'g'), '$1 ').trim() : a.replace(new RegExp('(.{' + k + '})', 'g'), '$1 ').trim();
 function balHtml(id) {
   const C = NET[id], b = S.bal[id];
-  if (C.noBal) return '<div class="mini">Saldo no disponible con solo la dirección.</div>';
+  if (C.noBal) return '<div class="mini">Monero oculta los saldos. Para verlos exactos tocá <b>Solo-vista</b>: te arma la ficha para Feather (ve todo, no puede mover fondos).</div>';
   if (!b || b.loading) return '<div class="bal dim">Consultando…</div>';
   if (b.err) return '<div class="bal err">No se pudo leer: ' + esc(b.err.slice(0, 120)) + '</div>';
   let h = '<div class="bal"><b>' + esc(fmtUnits(b.native, C.dec, 8)) + '</b> ' + C.native + '</div>';
@@ -3694,6 +3732,7 @@ function buildCards() {
     d.innerHTML = '<div class="nh">' + lgImg(id) + '<b>' + esc(C.label) + '</b><span class="tag">' + C.short + '</span></div><div class="bals"></div>' +
       '<div class="ad" title="' + esc(a) + '">' + esc(a.length > 30 ? a.slice(0, 12) + '…' + a.slice(-8) : a) + '</div>' +
       '<div class="row"><button data-a="recv">Recibir</button><button data-a="send"' + (S.watch ? ' disabled title="Modo solo ver"' : '') + '>Enviar</button><button data-a="copy">Copiar</button>' + (C.exa ? '<button data-copy="' + esc(C.exa + a) + '" title="Copia el enlace del explorador para pegarlo en tu navegador">Explorador</button>' : '') + '</div>';
+    if (id === 'xmr') { const bx = document.createElement('button'); bx.textContent = 'Solo-vista (Feather)'; bx.style.flex = '1 1 100%'; bx.onclick = openXmrView; if (S.watch || !S.src) bx.disabled = true; d.querySelector('.row').appendChild(bx); }
     d.querySelector('[data-a=recv]').onclick = () => openRecv(id);
     d.querySelector('[data-a=send]').onclick = () => openSend(id);
     d.querySelector('[data-a=copy]').onclick = async e => { try { await navigator.clipboard.writeText(a); e.target.textContent = 'Copiada ✓'; } catch { e.target.textContent = 'No se pudo'; } setTimeout(() => e.target.textContent = 'Copiar', 1400); };
@@ -4200,6 +4239,7 @@ function parseWatch(txt) { // devuelve una lista de cuentas; una dirección dist
       if (/^G[A-Z2-7]{55}$/.test(t)) { put('xlm', t); continue; }
       if (/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(t) && xrpValid(t)) { put('xrp', t); continue; }
       if (/^(UQ|EQ)[A-Za-z0-9_-]{46}$/.test(t)) { put('ton', t); continue; }
+      if (/^[48][1-9A-HJ-NP-Za-km-z]{94}$/.test(t)) { if (xmrCheckAddr(t)) put('xmr', t); continue; }
       if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t) && b58decode(t).length === 32) { put('sol', t); continue; }
     } catch { }
   }
@@ -4233,6 +4273,29 @@ function openVerify() {
   q('.vk').onclick = async () => { let K = null; q('.vk').disabled = true; o.className = 'status vo'; o.textContent = 'Recalculando… (puede tardar unos segundos)';
     try { K = await sf.collect(); const c = Math.min(S.all.length, K.all.length); wipeK(K); K = null; sf.clear(); o.className = 'status vo ok'; o.textContent = '✓ Las ' + c + ' cuentas coinciden exactamente con tu frase. Podés recibir con confianza.'; q('.vk').classList.add('hidden'); }
     catch (e) { wipeK(K); o.className = 'status vo err'; o.textContent = e.message; q('.vk').disabled = false; } };
+}
+function openXmrView() {
+  const n = el('<div class="send"><div class="mini">Arma la ficha para abrir tu Monero en <b>Feather</b> en modo <b>solo-vista</b>: ve el saldo exacto y los depósitos de las 10 cuentas, pero <b>no puede mover fondos</b>. Pide tu contraseña de ENVÍO solo para calcular la clave de vista; la clave de gasto no se muestra.</div>' +
+    '<label class="l" for="xD">Fecha de creación de la wallet (para no escanear desde 2014)</label><input type="text" id="xD" placeholder="AAAA-MM-DD" autocomplete="off" spellcheck="false"><div class="vs"></div><div class="status vo"></div><div class="vr"></div><div class="row"><button class="primary vk">Armar ficha solo-vista</button></div></div>');
+  openModal('Monero · solo-vista para Feather', n, 'xmr'); const q = s2 => n.querySelector(s2), sf = secretForm(q('.vs'), S.src), o = q('.vo');
+  let created = ''; try { created = (JSON.parse(S.src.text).htf || {}).created || ''; } catch { }
+  q('#xD').value = /^\d{4}-\d{2}-\d{2}$/.test(created) ? created : '';
+  q('.vk').onclick = async () => {
+    let K = null; q('.vk').disabled = true; o.className = 'status vo'; o.textContent = 'Calculando… (puede tardar unos segundos)';
+    try {
+      const dv = q('#xD').value.trim(); need(/^\d{4}-\d{2}-\d{2}$/.test(dv) && !isNaN(new Date(dv + 'T00:00:00Z')), 'Escribí la fecha en que creaste la wallet (AAAA-MM-DD). Si no la sabés, poné una fecha anterior: escanea un poco más, pero no se pierde nada.');
+      K = await sf.collect(); need(K.seed, 'Esta bóveda no tiene Monero (es una clave suelta EVM/TRON).');
+      const v = xmrViewOnly(K.seed, dv + 'T00:00:00Z'); wipeK(K); K = null; sf.clear(); q('.vs').textContent = '';
+      need(v.accounts.every((a, i) => !S.all[i] || !S.all[i].xmr || S.all[i].xmr === a), 'Las direcciones Monero de la cartera no coinciden con tu frase. No uses esta bóveda.');
+      const txt = 'HTF WALLET - MONERO SOLO-VISTA (Feather)\r\n=======================================\r\nEsta ficha VE el saldo pero NO puede mover fondos. Igual es privada: quien la tenga ve tus movimientos.\r\n\r\nDireccion principal:\r\n' + v.address + '\r\n\r\nClave de vista privada:\r\n' + v.view + '\r\n\r\nAltura de restauracion: ' + v.height + '   (wallet creada ' + dv + ')\r\n\r\nCuentas (subdirecciones):\r\n' + v.accounts.map((a, i) => 'Cuenta ' + (i + 1) + ': ' + a).join('\r\n') + '\r\n\r\nEn Feather: Crear billetera > Restaurar desde claves (o "View-only") > pega la direccion principal y la clave de vista,\r\ndeja vacia la clave de gasto, escribi la altura de restauracion y conecta a un nodo.\r\nLas cuentas 2 a 10 aparecen solas cuando reciben fondos (Feather > Cuentas).\r\nOjo: solo-vista ve todo lo que ENTRA; lo que SALE se ve exacto en la billetera completa (frase de 25 palabras).\r\n';
+      o.className = 'status vo ok'; o.textContent = '✓ Ficha lista. Las 10 cuentas coinciden con tu frase.';
+      q('.vr').innerHTML = kvRows([['Dirección principal', v.address.slice(0, 10) + '…' + v.address.slice(-8)], ['Altura de restauración', String(v.height)], ['Cuentas', '10 (subdirecciones)']]) +
+        '<details class="paste"><summary>Ver la ficha completa</summary><textarea readonly class="out" rows="9">' + esc(txt) + '</textarea></details><div class="row"><button class="vdl">Descargar ficha (.txt)</button></div>' +
+        '<div class="hint">En Feather: <b>Restaurar desde claves</b> → dirección principal + clave de vista, <b>sin clave de gasto</b>, y la altura de restauración. Guardá la ficha fuera de la nube: no mueve fondos, pero muestra tus movimientos.</div>';
+      q('.vdl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = 'htf-monero-solo-vista-' + dv + '.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+      q('.vk').classList.add('hidden');
+    } catch (e) { wipeK(K); o.className = 'status vo err'; o.textContent = e.message; q('.vk').disabled = false; }
+  };
 }
 function openSignTool() {
   const n = el('<div class="send"><div class="mini">Esta herramienta <b>no usa internet</b>. Abrila en el dispositivo sin conexión, abrí la solicitud, verificá lo que vas a firmar y escribí tu contraseña de ENVÍO. Se genera un archivo firmado para transmitir desde un dispositivo con internet.</div>' +
@@ -4321,6 +4384,7 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
     for (const [s, c] of TRON_TOK) tronAddrBytes(c);
     for (const [s, c] of APT_TOK) if (!/^0x[0-9a-f]{64}$/.test(c)) f.push('Aptos ' + s);
     if (fmtUnits(parseUnits('12.345678', 6), 6) !== '12.345678') f.push('unidades');
+    { const xk = xmrKeys(fromHex('77916d0cd56ed1920aef6ca56d8a41bac915b68e4c46a589e0956e27a7b77404')); if (xmrAddress(xk) !== '4AX6hSULkesCJAwNUz6Vsi4C5BzYoBssv8fM6rEUNdzYUMQb93TV3nu6UHMnEQLiPjZFHs8D94iLf3FVKgQFpDmFHW8UcqJ' || xmrSubaddress(xk, 1, 0) !== '8A9aQKYvCRaj7TwZ7nhXFKTk7KC9EG7mo1QA4bintBLiHAswpWRtex1VWVK4pCt2SqHLn3uWFtqqEBx5SAymYwuoRzePC53' || xmrCheckAddr('4AX6hSULkesCJAwNUz6Vsi4C5BzYoBssv8fM6rEUNdzYUMQb93TV3nu6UHMnEQLiPjZFHs8D94iLf3FVKgQFpDmFHW8UcqK')) f.push('Monero'); }
   } catch (e) { f.push('error: ' + e.message); }
   const b = $('bTest');
   if (f.length) { b.textContent = '✗ AUTOTEST FALLÓ: ' + f.join(', '); b.className = 'badge bad'; return; }
