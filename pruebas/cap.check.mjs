@@ -1,0 +1,12 @@
+import fs from 'fs'; import { Transaction } from 'ethers'; import * as bitcoin from 'bitcoinjs-lib';
+import { secp256k1 } from '@noble/curves/secp256k1.js';
+const c = JSON.parse(fs.readFileSync('cap.json'));
+const t = Transaction.from(c.raw[0]);
+console.log('EVM  firmante:', t.from, t.from === c.from ? '✓ es la cuenta 1' : '✗');
+console.log('EVM  destino:', t.to === c.dest ? '✓' : '✗', '| monto:', Number(t.value) / 1e18, 'BNB | chainId:', t.chainId, '| nonce:', t.nonce, '| gas:', t.gasLimit, '@', Number(t.gasPrice) / 1e9, 'gwei');
+const b = bitcoin.Transaction.fromHex(c.btc[0]);
+const outs = b.outs.map(o => [bitcoin.address.fromOutputScript(o.script), o.value]);
+console.log('BTC  salidas:', JSON.stringify(outs));
+const [sig, pk] = b.ins[0].witness, h = b.hashForWitnessV0(0, bitcoin.payments.p2pkh({ pubkey: pk }).output, 150000, 1);
+const me = bitcoin.payments.p2wpkh({ pubkey: pk }).address;
+console.log('BTC  firma válida:', secp256k1.verify(bitcoin.script.signature.decode(sig).signature, h, pk, { prehash: false }), '| firmante:', me === c.btcfrom ? '✓ es tu dirección' : '✗', '| comisión:', 150000 - outs.reduce((s, o) => s + o[1], 0), 'sat | vsize', b.virtualSize());

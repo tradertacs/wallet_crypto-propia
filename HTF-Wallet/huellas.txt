@@ -1,0 +1,3 @@
+c6ab6bcf353a405ba07c566ef97f311af2705a87023fb4bc2c9fbecfe196bdf2  app/htf-wallet-multired.html
+69c27a0bfccd2ff19a6e161eaaabb8eed150798b3d3795555dc35e7905b5bcd6  app/htf-cartera.html
+7bf5f866778ec2a0220e330a0465328e2fd8ced46c1b2b21770d53c7d5ec23fb  ajustes/Preferences

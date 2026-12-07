@@ -1,0 +1,261 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HTF Wallet · Manual de uso</title><style>/* HTF · estilo web 2010: blanco, azul acero, degradados suaves y botones con brillo */
+:root{--bg:#e8edf3;--card:#ffffff;--card2:#f7f9fc;--fg:#27323f;--muted:#66758a;--dim:#8d9bad;--line:#c5cfdb;--g1:#6f94c0;--g2:#46699a;--ink:#ffffff;--acc:#46699a;--danger:#b3261e;--ok:#2d7a2d;--hl:#f3f6fa}
+*{box-sizing:border-box}
+html{background:#dfe6ee}
+body{margin:0;color:var(--fg);font:13px/1.5 Tahoma,Verdana,"Segoe UI",Arial,sans-serif;background:linear-gradient(#f9fbfd 0,#e8edf3 260px,#e1e8f0 100%) no-repeat;background-color:#e1e8f0;min-height:100vh}
+main{max-width:1180px;margin:0 auto;padding:12px 12px 36px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:10px 14px;border:1px solid #34557a;border-radius:6px;background:linear-gradient(#7aa0ca 0,#5a82b1 48%,#4a729f 52%,#3f6590 100%);box-shadow:0 2px 5px rgba(30,50,80,.3),inset 0 1px 0 rgba(255,255,255,.4)}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{width:30px;height:33px;background:linear-gradient(#ffffff,#cfdcec);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center}
+.mark::after{content:"";width:12px;height:13px;background:linear-gradient(#5b84b4,#3b628f);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+h1{font-size:19px;line-height:1.15;margin:0;font-weight:700;color:#fff;text-shadow:0 -1px 0 rgba(0,0,0,.35);font-family:Tahoma,Verdana,Arial,sans-serif}
+h1 small{display:block;font:11px/1.3 Tahoma,Verdana,Arial,sans-serif;letter-spacing:.3px;color:#dce8f6;margin-top:2px;text-shadow:0 -1px 0 rgba(0,0,0,.25)}
+.pill{font:700 11px/1 Tahoma,Verdana,Arial,sans-serif;letter-spacing:.6px;padding:6px 11px;border-radius:3px;background:linear-gradient(#ffffff,#dbe5f1);border:1px solid #2f4f75;color:#2f4f75;white-space:nowrap;box-shadow:inset 0 1px 0 #fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin:0 0 12px;box-shadow:0 1px 3px rgba(40,60,90,.14)}
+.step{display:flex;align-items:center;gap:8px;margin:-12px -12px 12px;padding:8px 12px;font-weight:700;font-size:14px;color:#2b4a70;background:linear-gradient(#fbfcfe,#e3eaf2);border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;text-shadow:0 1px 0 #fff}
+.step b{display:grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:50%;font:700 12px Tahoma,Verdana,sans-serif;background:linear-gradient(#7fa4cf,#46699a);color:#fff;border:1px solid #38577f;text-shadow:0 -1px 0 rgba(0,0,0,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.warn{border-color:#e2b3ad;background:linear-gradient(#fff6f4,#fdebe8);padding:10px 12px}
+.warn p{margin:0;font-size:12.5px}
+.warn strong{color:var(--danger)}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.badge{display:inline-flex;align-items:center;gap:5px;font:700 10.5px Tahoma,Verdana,sans-serif;padding:3px 8px;border-radius:3px;border:1px solid #bcc7d4;color:var(--muted);background:linear-gradient(#fff,#eef2f7)}
+.badge.ok{color:#2a6a2a;border-color:#98c798;background:linear-gradient(#f4fbf4,#e0f2e0)}.badge.bad{color:#a3231b;border-color:#e0a6a1;background:linear-gradient(#fff5f4,#fbe3e0)}
+button{font:inherit;color:#2a3a50;border:1px solid #a6b3c4;background:linear-gradient(#ffffff 0,#f1f4f8 48%,#e1e7ef 52%,#d7dfe9 100%);border-radius:4px;padding:7px 12px;cursor:pointer;text-shadow:0 1px 0 #fff;box-shadow:0 1px 1px rgba(0,0,0,.1),inset 0 1px 0 #fff}
+button:hover{border-color:#6f8fb5;background:linear-gradient(#ffffff 0,#f6f9fd 48%,#e6edf6 52%,#dbe5f1 100%)}
+button:active{background:linear-gradient(#d3dce8,#e6ecf3);box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+button.primary{width:100%;padding:11px;font-weight:700;font-size:14.5px;color:#fff;border:1px solid #34557a;text-shadow:0 -1px 0 rgba(0,0,0,.4);background:linear-gradient(#86aad2 0,#5c86b8 48%,#4a74a7 52%,#4f7bae 100%);box-shadow:0 1px 2px rgba(30,50,80,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+button.primary:hover{background:linear-gradient(#93b6dc 0,#6791c3 48%,#547eb1 52%,#5984b7 100%)}
+button.danger{color:#8a1d17;border-color:#d0a09b;background:linear-gradient(#fffafa 0,#f9e6e4 48%,#f1d1ce 52%,#ecc4c0 100%)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row > button{flex:1 1 150px}
+input[type=text],input[type=password],textarea,select{font:inherit;width:100%;padding:7px 9px;border-radius:3px;border:1px solid #a9b6c6;background:#fff;color:var(--fg);outline:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}
+textarea{font:12px/1.45 Consolas,"Courier New",monospace;resize:vertical;min-height:70px}
+input:focus,textarea:focus,select:focus{border-color:#5a85b6;box-shadow:inset 0 1px 3px rgba(0,0,0,.1),0 0 0 2px rgba(90,133,182,.28)}
+label.l{display:block;font:700 11.5px Tahoma,Verdana,sans-serif;color:#3f526b;margin:11px 0 4px}
+.nets{display:flex;gap:5px;flex-wrap:wrap}
+.nets button{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;font-size:12.5px;border-radius:3px}
+.nets button i{width:9px;height:9px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
+.nets button[aria-pressed=true]{color:#fff;font-weight:700;border-color:#34557a;text-shadow:0 -1px 0 rgba(0,0,0,.4);background:linear-gradient(#86aad2 0,#5c86b8 48%,#4a74a7 52%,#4f7bae 100%)}
+.nets button:disabled{opacity:.35}
+.seg{display:inline-flex;border:1px solid #a6b3c4;border-radius:4px;padding:0;background:#e9eef4;flex-wrap:wrap;overflow:hidden}
+.seg button{border:0;border-right:1px solid #b6c2d1;border-radius:0;background:linear-gradient(#fdfefe,#e3e9f1);padding:6px 12px;font-size:12.5px;color:#3a4b63;box-shadow:none}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{color:#fff;font-weight:700;text-shadow:0 -1px 0 rgba(0,0,0,.4);background:linear-gradient(#7aa0ca,#4a74a7);box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}
+.switch{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:3px;font-size:12.5px}
+.switch input{appearance:none;-webkit-appearance:none;width:38px;height:20px;border-radius:3px;background:linear-gradient(#c9d2de,#e2e8f0);border:1px solid #98a7ba;position:relative;cursor:pointer;flex:none;margin:0;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+.switch input::after{content:"";position:absolute;top:1px;left:1px;width:16px;height:16px;border-radius:2px;background:linear-gradient(#fff,#d5dde8);border:1px solid #8fa0b6;transition:left .15s}
+.switch input:checked{background:linear-gradient(#5f8cc0,#7ba3d0)}
+.switch input:checked::after{left:19px}
+.sub{border:1px solid #d0d9e4;border-radius:4px;padding:2px 11px 11px;margin-top:9px;background:var(--hl)}
+.meter{height:7px;border-radius:2px;background:#dde4ec;border:1px solid #c0cad7;margin-top:7px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.logo-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.logo-prev{width:34px;height:34px;border-radius:4px;background:#e1e7ef center/cover no-repeat;border:1px solid var(--line);flex:none}
+.filebtn{font-size:12.5px;border:1px solid #a6b3c4;background:linear-gradient(#fff,#dfe6ef);border-radius:4px;padding:6px 11px;cursor:pointer}
+.filebtn b{color:var(--acc)}
+.logo-row button{padding:6px 11px;font-size:12.5px}
+.pwbox{margin-top:8px;padding:9px;border-radius:4px;border:1px solid #98c798;background:#f1faf1;display:grid;gap:4px}
+.pwbox code{font:700 15px Consolas,"Courier New",monospace;letter-spacing:.8px;color:var(--fg);word-break:break-all}
+.pwbox span{font-size:12px;color:var(--muted)}
+.addr{display:flex;gap:6px;align-items:center;margin-top:10px;padding:7px 9px;border:1px solid #b9c5d3;border-radius:4px;background:#f6f8fb;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.addr code{flex:1;font:12.5px Consolas,"Courier New",monospace;word-break:break-all;color:var(--fg)}
+.addr code b{color:var(--acc)}
+.addr button{padding:5px 10px;font-size:12px;flex:none}
+.preview{position:relative;border-radius:4px;overflow:hidden;border:1px solid #b0bccb;background:linear-gradient(#e9eef4,#d6dee8);box-shadow:inset 0 1px 4px rgba(0,0,0,.15)}
+canvas{width:100%;height:auto;display:block}
+.veil{position:absolute;border:1px solid #c9a5a1;border-radius:4px;background:rgba(255,255,255,.96);color:#8a1d17;font:700 12px Tahoma,Verdana,sans-serif;letter-spacing:.4px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;cursor:pointer;text-shadow:none}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.veil{background:rgba(255,255,255,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}}
+.status{font-size:12px;margin-top:6px;color:var(--muted)}
+.status.ok{color:var(--ok)}.status.err{color:var(--danger)}
+.hidden{display:none!important}
+details summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#2f5a8c}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";display:grid;place-items:center;width:18px;height:18px;font:700 14px Tahoma,sans-serif;color:#46699a;border:1px solid #a6b3c4;border-radius:3px;background:linear-gradient(#fff,#e1e8f0)}
+details[open] summary::after{content:"–"}
+.check{margin:9px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--muted)}
+.check li{padding:3px 0 3px 22px;position:relative;cursor:pointer;user-select:none}
+.check li::before{content:"";position:absolute;left:0;top:5px;width:13px;height:13px;border-radius:2px;border:1px solid #8fa0b6;background:linear-gradient(#fff,#e3e9f1)}
+.check li.done{color:var(--fg)}
+.check li.done::before{background:linear-gradient(#6fb06f,#3f8a3f);border-color:#2f6d2f}
+.check li.done::after{content:"";position:absolute;left:4px;top:7px;width:4px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.foot{text-align:center;font:11px Tahoma,Verdana,sans-serif;letter-spacing:1px;color:var(--dim);margin-top:18px}
+.work{display:grid;grid-template-columns:minmax(310px,400px) 1fr;gap:12px;align-items:start}
+.work .side{position:sticky;top:8px}
+.words{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 8px;margin-top:8px;font:700 12.5px Consolas,"Courier New",monospace}
+.words span{padding:4px 7px;border-radius:3px;background:#f6f8fb;border:1px solid #c5cfdb;white-space:nowrap}
+.words span i{font-style:normal;color:var(--dim);margin-right:5px;font-weight:400}
+.keybox{margin-top:8px;display:grid;gap:7px}
+.keybox div{padding:8px;border-radius:4px;border:1px solid #e0a6a1;background:#fff5f4}
+.keybox small{display:block;font:700 10.5px Tahoma,Verdana,sans-serif;color:var(--muted);margin-bottom:3px}
+.keybox code{font:12.5px/1.4 Consolas,"Courier New",monospace;word-break:break-all;user-select:all}
+.mini{font-size:11.5px;color:var(--muted)}
+@media (max-width:860px){.work{grid-template-columns:1fr}.work .side{position:static}.words{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:520px){.opts{grid-template-columns:1fr}.words{grid-template-columns:repeat(2,1fr)}}
+.accs{flex-wrap:wrap}.accs button{flex:1 1 34px;min-width:34px;padding:6px 4px}
+.sw{border:1px solid #c5cfdb;border-radius:4px;padding:10px;margin-top:8px;background:var(--hl)}.sw>div:first-child b{font:700 13px Consolas,"Courier New",monospace}
+.sw .row{margin-top:6px}.sw .swf{margin-top:8px}
+.ffin{display:none!important}
+.ffw{display:flex;align-items:center;gap:9px;width:100%;padding:5px 7px;border:1px solid #b9c5d3;border-radius:4px;background:linear-gradient(#f8fafc,#eaeff5);box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.ffb{flex:none;padding:5px 12px;font-size:12.5px;font-weight:700;color:#2a4668}
+.ffn{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ffn.on{color:var(--ok);font-weight:700}
+/* ---- versión compacta ---- */
+body{font-size:12px;line-height:1.42}
+main{padding:8px 8px 24px;max-width:1080px}
+.top{padding:6px 11px;margin-bottom:8px}
+.mark{width:24px;height:27px}.mark::after{width:10px;height:11px}
+h1{font-size:15px}h1 small{font-size:10px}
+.pill{font-size:10px;padding:4px 8px}
+.card{padding:9px;margin:0 0 8px}
+.step{margin:-9px -9px 9px;padding:5px 9px;font-size:12.5px}
+.step b{min-width:18px;height:18px;font-size:11px}
+.warn{padding:7px 10px}.warn p{font-size:11.5px}
+.badge{font-size:9.5px;padding:2px 6px}
+button{padding:4px 10px;font-size:12px}
+button.primary{padding:8px;font-size:13px}
+input[type=text],input[type=password],textarea,select{padding:5px 7px;font-size:12px}
+textarea{min-height:52px;font-size:11px}
+label.l{font-size:11px;margin:8px 0 3px}
+.nets button{padding:3px 8px;font-size:11.5px}
+.seg button{padding:4px 10px;font-size:11.5px}
+.sub{padding:1px 9px 8px}
+.ffw{padding:3px 6px}.ffb{padding:3px 10px;font-size:11.5px}.ffn{font-size:11px}
+.addr{padding:5px 7px}.addr code{font-size:11.5px}
+.work{grid-template-columns:minmax(290px,360px) 1fr;gap:8px}
+details summary{font-size:12px}
+.foot{margin-top:10px}
+/* Abrir archivo: zona para arrastrar y soltar */
+.ffw{border-style:dashed;border-width:1.5px;padding:9px 10px;cursor:pointer;transition:background .12s,border-color .12s}
+.ffw.drag{border-color:#2f6db5;background:linear-gradient(#eaf3ff,#d9e8fb)}
+.ffw:focus-visible{outline:2px solid #2f6db5;outline-offset:1px}
+.ffb{padding:5px 14px!important;font-size:12.5px!important}
+.ffn{font-size:11.5px!important}
+details.paste{margin:8px 0 2px}
+details.paste textarea{margin-top:7px}
+details.encd>summary{cursor:pointer;font-weight:700;padding:9px 10px;border:1px solid #b9c7d8;border-radius:6px;background:linear-gradient(#fdfefe,#e8eef6);color:#23466f}
+details.encd[open]>summary{margin-bottom:10px}
+.llbox{margin-top:10px;padding:10px;border:2px solid #c98a10;border-radius:8px;background:#fff8e6}
+.llbox code{display:block;margin-top:7px;padding:8px;background:#fff;border:1px dashed #c98a10;font:600 13px/1.5 monospace;word-break:break-all;letter-spacing:.5px}
+.llbox.done{border-color:#3a9a4e;background:#eef9f0}
+
+body{background:#e1e8f0}
+main{max-width:900px}
+.doc h2{font-size:17px;margin:0 0 8px;color:#2b4a70}
+.doc h3{font-size:14px;margin:14px 0 4px;color:#2f5a8c}
+.doc p,.doc li{font-size:13.5px;line-height:1.6}
+.doc ol,.doc ul{margin:6px 0 8px;padding-left:22px}
+.doc table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12.5px}
+.doc th{background:linear-gradient(#fbfcfe,#dfe6ef);text-align:left;color:#2b4a70}
+.doc th,.doc td{border:1px solid #c5cfdb;padding:5px 8px;vertical-align:top}
+.doc tr:nth-child(even) td{background:#f7f9fc}
+.doc kbd{font:12px Consolas,"Courier New",monospace;background:#f1f4f8;border:1px solid #b9c5d3;border-radius:3px;padding:1px 5px}
+.doc .ok{background:#f1faf1;border:1px solid #98c798;border-radius:4px;padding:8px 10px;margin:8px 0}
+.doc .no{background:#fff5f4;border:1px solid #e0a6a1;border-radius:4px;padding:8px 10px;margin:8px 0}
+.doc .nt{background:#f6f8fb;border:1px solid #c5cfdb;border-radius:4px;padding:8px 10px;margin:8px 0}
+.flow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.flow div{flex:1 1 200px;border:1px solid #b9c5d3;border-radius:5px;background:linear-gradient(#fff,#eef2f7);padding:9px;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.flow b{display:block;color:#2b4a70;margin-bottom:3px}
+.toc{columns:2;font-size:13px}.toc a{color:#2f5a8c;text-decoration:none}
+@media print{body{background:#fff}.card{box-shadow:none;break-inside:avoid-page}.top{box-shadow:none}}
+</style></head><body><main>
+<div class="top"><div class="brand"><div class="mark"></div><h1>HTF Wallet · Manual de uso<small>CREAR · VER · ENVIAR · FIRMAR SIN CONEXIÓN</small></h1></div><span class="pill">TRADER HTF</span></div>
+<section class="card"><div class="step">Contenido</div><div class="toc"><a href="#s1">1. Qué es</a><br><a href="#s2">2. Qué necesitás</a><br><a href="#s3">3. Primer arranque</a><br><a href="#s4">4. Crear wallet</a><br><a href="#s5">5. Saldos y recibir</a><br><a href="#s6">6. Enviar y firmar</a><br><a href="#s7">7. Redes</a><br><a href="#s8">8. Respaldo</a><br><a href="#s9">9. Seguridad</a><br><a href="#s10">10. Límites</a><br><a href="#s11">11. Problemas</a><br><a href="#s12">12. Glosario</a><br></div></section>
+<section class="card doc" id="s1"><div class="step"><b>1</b>Qué es y cómo se usa en una mirada</div>
+<p><b>HTF Wallet</b> es una wallet de 24 palabras (BIP39) con <b>una sola frase</b> para 18 redes y hasta <b>10 cuentas por red</b>: BNB Smart Chain, Ethereum, Arbitrum, Base, Optimism, Polygon (y sus USDT/USDC), TRON (USDT), Bitcoin, Litecoin, XRP, Stellar, Solana, NEAR, TON (Gram), Sui, Aptos, Zcash (recibir y ver saldo) y Monero. Las tarjetas muestran siempre <b>USDT y USDC</b>; cualquier otro token conocido aparece solo cuando tenés saldo. Son dos piezas dentro de la misma app, y cada una se abre en su propia ventana:</p>
+<div class="flow">
+<div><b>1 · Modo SIN CONEXIÓN</b>Generador. Crea la frase, las cuentas, la bóveda cifrada y las tarjetas “Recibir pagos”. Se abre con la red bloqueada. Es el único momento en que existe la frase.</div>
+<div><b>2 · Modo EN LÍNEA</b>Cartera. Muestra saldos y direcciones de recepción y prepara envíos. Habla solo con una lista cerrada de servidores públicos.</div>
+<div><b>3 · Firma sin conexión</b>Para montos grandes: la cartera guarda la solicitud, la firmás en un equipo sin internet y la transmitís ya firmada.</div>
+</div>
+<div class="nt"><b>Regla de oro:</b> nada de lo que está en esta app te puede devolver los fondos si perdés la frase y la bóveda. Anotá las 24 palabras <b>en papel</b>.</div></section><section class="card doc" id="s2"><div class="step"><b>2</b>Qué necesitás</div>
+<table><tr><th>Dispositivo</th><th>Cómo se usa</th></tr>
+<tr><td><b>Windows</b> (recomendado)</td><td>Carpeta <kbd>HTF-Wallet</kbd> + Chrome, Edge o Brave instalado. Doble clic en <kbd>Iniciar-HTF-Wallet.bat</kbd>. Se abre como ventana de app, sin barra de navegación.</td></tr>
+<tr><td><b>Linux / Mac</b></td><td><kbd>iniciar-htf-wallet.sh</kbd> (en Mac puede requerir <kbd>chmod +x</kbd>).</td></tr>
+<tr><td><b>Android</b></td><td>El lanzador <b>no</b> funciona en el teléfono. Se abre el archivo <kbd>.html</kbd> directamente en Chrome (modo avión para crear la wallet). Se pierde el bloqueo de red por proceso: ponelo en modo avión vos.</td></tr>
+<tr><td><b>iPhone</b></td><td>Safari abre mal archivos locales. Lo práctico es usar el celular solo para <i>ver</i> (pegando tus direcciones) y crear/firmar en la PC.</td></tr></table>
+<p>No hace falta instalar nada: la app es un solo archivo por modo, con sus propias librerías criptográficas, sin descargar nada de internet.</p></section><section class="card doc" id="s3"><div class="step"><b>3</b>Primer arranque y verificación</div>
+<ol><li>Descomprimí la carpeta en un lugar tuyo (escritorio o pendrive). No la ejecutes desde dentro del ZIP.</li>
+<li>Doble clic en <kbd>Iniciar-HTF-Wallet.bat</kbd>. Aparece un menú: <b>1</b> Crear wallet (sin conexión) · <b>2</b> Firmar sin conexión · <b>3</b> En línea · <b>4</b> En línea modo compatible · <b>5</b> Verificar integridad · <b>6</b> Salir.</li>
+<li>Elegí <b>5</b> la primera vez: compara los SHA-256 de los archivos con <kbd>huellas.txt</kbd>. Si algo no coincide, <b>no abras la app</b> y volvé a descargarla.</li>
+<li>Siempre se verifica de nuevo antes de abrir.</li></ol>
+<div class="nt">Las opciones 1 y 2 lanzan la ventana con un proxy muerto y DNS anulado: aunque alguien lograra ejecutar código, no tendría por dónde salir. La insignia verde “MODO APP · RED BLOQUEADA” lo confirma.</div></section><section class="card doc" id="s4"><div class="step"><b>4</b>Paso 1 · Crear la wallet (modo sin conexión)</div>
+<ol><li>Elegí <b>1</b> en el menú (“Crear wallet”). Mejor: modo avión del equipo y sin otras ventanas.</li>
+<li>Elegí <b>cuántas cuentas por red</b> querés (1 a 10). Todas salen de la misma frase.</li>
+<li>Opcional en “Seguridad extra”: frase adicional (palabra 25). Si la usás, sin ella no se recupera nada: anotala aparte.</li>
+<li><b>Generar wallet nueva</b>. Mirá las 24 palabras y <b>copialas en papel, a mano</b>. Ni foto, ni nube, ni notas del teléfono.</li>
+<li>Elegí <b>dos contraseñas distintas</b>: la de la <b>APP</b> (mínimo 10; solo abre la cartera y muestra saldos) y la de <b>ENVÍO</b> (mínimo 12, la medidora debe quedar en verde; protege tu frase y se pide al firmar o enviar). Abrí la sección plegada <b>“🔒 Proteger la wallet”</b> y pulsá <b>Cifrar respaldo</b>: se crea la <i>bóveda cifrada</i> y tu <b>LLAVE DE FIRMA (2FA)</b>. Descargala con “Descargar llave (.txt)” y/o anotala en papel, y guardala <b>separada</b> de la bóveda. Se verifica descifrándola de vuelta. Con “Generar contraseña…” la app crea una segura: anotala en papel.</li>
+<li>Con el interruptor <b>“Guardar también dentro de esta app”</b> la bóveda cifrada queda también en la app; igual <b>descargá la <b>Bóveda .json</b> y guardala en dos lugares.</li>
+<li>Descargá los archivos (ZIP): por cuenta lleva direcciones, tarjetas PNG de “Recibir pagos” y la bóveda. Con 3 cuentas son carpetas <kbd>cuenta-01…03</kbd>.</li></ol>
+<div class="ok">Zcash y Monero se generan solo en la cuenta 1. Las otras 16 redes (incluidas Sui y Aptos) tienen las 10 cuentas.</div>
+<h3>Las tarjetas “Recibir pagos”</h3>
+<p>Son PNG tipo billete con QR transparente, la red, el estándar (BEP20, ERC20, TRC20…) y la dirección. Pueden compartirse: contienen solo la dirección pública, nunca claves.</p></section><section class="card doc" id="s5"><div class="step"><b>5</b>Paso 2 · Ver saldos y recibir (modo en línea)</div>
+<ol><li>Menú <b>3</b>. La ventana se abre con la lista cerrada de servidores (ver “Servidores permitidos”).</li>
+<li>Pulsá <b>Abrir archivo…</b> (o arrastrá <kbd>htf-boveda-….json</kbd> sobre la zona punteada): se lee solo, sin copiar ni pegar nada. Escribí la <b>contraseña de la APP</b>. En este paso <b>no se calcula la frase ni ninguna clave</b>: solo se ven direcciones y saldos. (Pegar el texto sigue disponible, escondido bajo “¿No tenés el archivo?”.) También podés usar <b>Solo ver</b> con direcciones. Las bóvedas antiguas de una sola contraseña se abren con esa contraseña.</li>
+<li>Elegí cuántas cuentas mostrar (1 a 10) y cambiá de cuenta con los botones numerados.</li>
+<li>Cada tarjeta muestra saldo nativo y USDT/USDC. <b>Recibir</b> abre el QR y la dirección; <b>Copiar</b> copia la dirección.</li>
+<li><b>Verificar direcciones</b> (botón arriba): con la contraseña de ENVÍO recalcula todas tus direcciones desde la frase y avisa si alguien alteró el archivo. Hacelo antes de recibir un depósito grande. Además se comprueba solo cada vez que firmás.</li>
+<li>Con “Recordar esta bóveda en esta app” la próxima vez no hace falta abrir el archivo: solo la contraseña de la app (queda cifrada, nunca en claro).</li></ol>
+<div class="nt">En la cartera las claves <b>no se guardan en memoria mientras mirás saldos</b>. Solo se descifran un instante, al firmar, y se borran.</div></section><section class="card doc" id="s6"><div class="step"><b>6</b>Paso 3 · Enviar y firmar</div>
+<h3>A · Enviar ahora (montos de uso diario)</h3>
+<ol><li>En la tarjeta, <b>Enviar</b>. Elegí activo, destino, monto y <b>“Ahora, en este dispositivo”</b>.</li>
+<li>Revisá el resumen (red, desde, hacia, monto, comisión). La app lo reconstruye desde los datos, no desde texto ajeno.</li>
+<li>Pide <b>siempre</b> la contraseña de <b>ENVÍO</b> (la segunda) <b>y la llave de firma</b> (abrí <kbd>htf-llave-firma-….txt</kbd> o escribí el código). Aunque ya hayas abierto la cartera, la de la app no sirve para firmar.</li>
+<li>Se firma, se difunde y te da el ID de la transacción (botón para copiar el enlace del explorador).</li></ol>
+<h3>B · Firmar sin conexión (ahorros)</h3>
+<ol><li>En la cartera en línea en “¿Cómo querés firmar?” elegí <b>“Después, en un dispositivo SIN conexión”</b>: descarga <kbd>solicitud-….json</kbd> sin pedirte clave.</li>
+<li>Pasala por pendrive a un equipo <b>sin internet</b>. Menú <b>2</b> (“Firmar sin conexión”): abre la cartera con la red bloqueada → botón <b>Firmar sin conexión</b> (Otras herramientas).</li>
+<li>Pulsá <b>Abrir archivo…</b> (o soltá) <kbd>solicitud-….json</kbd>: se lee sola y ves el resumen completo. Abrí tu bóveda (si la recordaste en ese equipo ya viene cargada) escribí la contraseña de <b>ENVÍO</b> y abrí tu <b>llave de firma</b>. Se genera <kbd>firmada-….json</kbd>.</li>
+<li>Volvé al equipo en línea → <b>Transmitir firmada</b> → <b>Abrir archivo…</b>. No se necesita ninguna contraseña para transmitir.</li></ol>
+<table><tr><th>Red</th><th>Validez de la firma sin conexión</th></tr>
+<tr><td>Litecoin</td><td>Igual que Bitcoin: válida mientras las entradas sigan sin gastar.</td></tr>
+<tr><td>EVM (BSC, ETH, ARB, BASE, OP, POL)</td><td>Sin vencimiento duro (nonce); comisión con margen ×1,5.</td></tr>
+<tr><td>Bitcoin</td><td>Válida mientras las entradas sigan sin gastar. Solo gasta UTXO confirmadas; el cambio vuelve a tu dirección.</td></tr>
+<tr><td>TRON</td><td>Vence a la hora. USDT necesita unos 13–30 TRX de energía.</td></tr>
+<tr><td>NEAR</td><td>Aprox. 24 h.</td></tr>
+<tr><td>Solana</td><td>No se firma sin conexión (el blockhash caduca en minutos): solo “Ahora, en este dispositivo”.</td></tr></table>
+<div class="no"><b>Verificá siempre la dirección destino</b> en el resumen, letra por letra al principio y al final. Un envío firmado no se puede anular.</div></section><section class="card doc" id="s7"><div class="step"><b>7</b>Qué hace cada red</div>
+<table><tr><th>Red</th><th>Dirección</th><th>Saldo</th><th>Enviar</th></tr>
+<tr><td>BSC · ETH · ARB · BASE · OP · POL</td><td>Misma 0x… en las 6</td><td>Nativo + USDT/USDC</td><td>Sí (nativo y USDT/USDC)</td></tr>
+<tr><td>TRON</td><td>T…</td><td>TRX + USDT</td><td>Sí (TRX y USDT TRC20)</td></tr>
+<tr><td>Bitcoin</td><td>bc1q… (SegWit)</td><td>BTC</td><td>Sí</td></tr>
+<tr><td>Litecoin</td><td>ltc1q… (SegWit)</td><td>LTC</td><td>Sí (también sin conexión)</td></tr>
+<tr><td>XRP</td><td>r… (clásica)</td><td>XRP</td><td>No: usá Xaman o Ledger. Una cuenta nueva se activa con 1 XRP</td></tr>
+<tr><td>Stellar</td><td>G…</td><td>XLM</td><td>No: usá Lobstr o Ledger. Una cuenta nueva se activa con 1 XLM</td></tr>
+<tr><td>Solana</td><td>Base58</td><td>SOL, USDT, USDC</td><td>SOL (solo en línea). Tokens SPL no</td></tr>
+<tr><td>NEAR</td><td>64 hex (implícita)</td><td>NEAR, USDT, USDC (y ZEC por puente)</td><td>NEAR sí; tokens no</td></tr>
+<tr><td>TON (Gram)</td><td>UQ…</td><td>TON, USDT</td><td>No: usá Tonkeeper con tu frase</td></tr>
+<tr><td>Sui</td><td>0x… (64 hex)</td><td>SUI, USDT</td><td>No: importá la clave «suiprivkey…» en Slush</td></tr>
+<tr><td>Aptos</td><td>0x… (64 hex)</td><td>APT, USDT</td><td>No: importá la clave en Petra</td></tr>
+<tr><td>Zcash</td><td>t1… (transparente)</td><td>ZEC (vía Blockchair)</td><td>No: importá la clave WIF en Zashi o YWallet. Alternativa: ZEC en BSC (BEP20) sí se envía desde la tarjeta BSC</td></tr>
+<tr><td>Monero</td><td>Dirección</td><td>No (requiere nodo/claves de vista)</td><td>No: importá la frase de 25 palabras en Feather</td></tr></table>
+<p>Rutas: EVM <kbd>m/44'/60'/0'/0/i</kbd> · TRON <kbd>m/44'/195'/0'/0/i</kbd> · BTC <kbd>m/84'/0'/0'/0/i</kbd> · SOL <kbd>m/44'/501'/i'/0'</kbd> · TON <kbd>m/44'/607'/i'</kbd> · Sui <kbd>m/44'/784'/i'/0'/0'</kbd> · Aptos <kbd>m/44'/637'/i'/0'/0'</kbd> · NEAR <kbd>m/44'/397'/i'</kbd> · LTC <kbd>m/84'/2'/0'/0/i</kbd> · XRP <kbd>m/44'/144'/0'/0/i</kbd> · Stellar <kbd>m/44'/148'/i'</kbd>. Esto coincide con MetaMask, TronLink, Phantom, Tonkeeper, Electrum-LTC, Xaman, Lobstr y similares, así que podés restaurar la misma frase en ellas.</p></section><section class="card doc" id="s8"><div class="step"><b>8</b>Respaldo y recuperación</div>
+<ul><li><b>Para firmar hacen falta tres cosas juntas:</b> la bóveda .json + la contraseña de ENVÍO + la llave de firma (2FA). Guardá cada una en un lugar distinto: así, robar una o dos no alcanza.</li>
+<li><b>Seguridad cuántica:</b> tu frase queda cifrada dos veces; la capa interna es AES-256, que resiste computadoras cuánticas. Las firmas de las blockchains (ECDSA/ed25519) no dependen de esta app: para montos grandes, no reutilices una dirección después de haber enviado desde ella.</li>
+<li><b>Tres cosas</b> te recuperan todo: las 24 palabras (papel), la contraseña (en tu cabeza o en otro papel separado) y la bóveda .json (dos copias).</li>
+<li>Para recuperar: menú 1 → “Ya tengo una wallet: restaurar” con la bóveda o con las 24 palabras.</li>
+<li>La wallet “guardada en la app” vive en la carpeta <kbd>datos/</kbd> del lanzador. Si la borrás o cambiás de equipo, desaparece: por eso se conserva el .json.</li>
+<li>Los datos de la app tardan unos segundos en pasar a disco; no cierres a la fuerza justo después de guardar.</li></ul></section><section class="card doc" id="s9"><div class="step"><b>9</b>Reglas de seguridad</div>
+<ul><li>Creá la wallet con el equipo sin red, sin extensiones y, de ser posible, recién iniciado.</li>
+<li>Nunca fotografíes ni escribas las 24 palabras en un dispositivo conectado. Nunca las envíes a nadie, ni a “soporte”.</li>
+<li>Contraseña propia y larga (4+ palabras al azar). La app la mide, pero no la recupera.</li>
+<li>Para ahorros: firmá siempre sin conexión y usá la cartera en línea solo para mirar o preparar.</li>
+<li>Verificá <kbd>huellas.txt</kbd> tras cualquier descarga. Si un archivo cambió, no lo uses.</li>
+<li>Probá primero con un monto mínimo cuando sea una dirección o red nuevas.</li></ul></section><section class="card doc" id="s10"><div class="step"><b>10</b>Límites que conviene conocer</div>
+<ul><li>La cartera en línea <b>no se probó contra servidores reales</b> durante su desarrollo (solo contra simulaciones); probá con montos pequeños.</li>
+<li>El lanzador <kbd>.bat</kbd> de Windows no pudo ejecutarse en el entorno de desarrollo; la versión Linux sí. Si algo falla, usá la opción 4 o abrí el .html directamente.</li>
+<li>El bloqueo de DNS del modo en línea no funciona detrás de un proxy corporativo; el CSP del propio archivo sigue limitando los destinos.</li>
+<li>Direcciones de contratos USDT/USDC escritas a mano: confirmalas en el explorador de cada red antes de usar montos altos.</li>
+<li>No hay envío en TON, XRP, Stellar ni Zcash, ni tokens SPL en Solana, ni saldo/envío de Monero.</li>
+<li>Litecoin, XRP y Stellar consultan servidores públicos (litecoinspace.org, xrplcluster.com y s1.ripple.com, horizon.stellar.org) que tampoco se probaron en vivo desde el desarrollo.</li>
+<li>En teléfonos no hay lanzador ni bloqueo de red por proceso.</li></ul></section><section class="card doc" id="s11"><div class="step"><b>11</b>Problemas frecuentes</div>
+<table><tr><th>Síntoma</th><th>Qué hacer</th></tr>
+<tr><td>“La frase extra no es la correcta” o “Contraseña incorrecta”</td><td>La contraseña/palabra 25 no coincide; revisá mayúsculas y espacios.</td></tr>
+<tr><td>“NO corresponde…” al firmar</td><td>La clave abierta no es la dueña de la dirección “desde”; abrí la bóveda correcta.</td></tr>
+<tr><td>“Saldo insuficiente / comisión”</td><td>Hace falta saldo nativo (BNB, ETH, TRX…) para pagar la comisión del USDT.</td></tr>
+<tr><td>TRON “venció”</td><td>Firmaste hace más de 1 h: generá una solicitud nueva.</td></tr>
+<tr><td>No se ven saldos</td><td>Verificá internet y probá la opción 4 del menú o el botón Actualizar.</td></tr>
+<tr><td>Chrome no se encuentra</td><td>Instalá Chrome, Edge o Brave, o abrí el .html con doble clic.</td></tr></table></section><section class="card doc" id="s12"><div class="step"><b>12</b>Glosario</div>
+<p><b>Frase / semilla:</b> 24 palabras que generan todas las claves. <b>Bóveda:</b> esa frase cifrada con tu contraseña (archivo .json). <b>Firmar:</b> autorizar una transacción con la clave privada. <b>Transmitir:</b> enviar a la red una transacción ya firmada. <b>Solo ver:</b> modo que usa solo direcciones públicas. <b>CSP:</b> regla del navegador que limita a qué servidores puede conectarse el archivo.</p></section>
+<div class="foot">HIGH TIMEFRAME TRADING · MANUAL DE USO</div></main></body></html>

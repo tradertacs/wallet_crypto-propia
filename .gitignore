@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+*.log
+# nunca subir bóvedas, llaves ni frases reales
+htf-boveda-*.json
+htf-llave-firma-*.txt
+solicitud-*.json
+firmada-*.json

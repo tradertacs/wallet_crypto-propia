@@ -1,0 +1,54 @@
+HTF WALLET  -  LEEME
+=====================
+
+Contenido
+  Iniciar-HTF-Wallet.bat   lanzador para Windows (doble clic)
+  iniciar-htf-wallet.sh    lanzador para Linux / Mac
+  MANUAL-DE-USO.html       manual completo (abrilo con doble clic; se puede imprimir)
+  huellas.txt              huellas SHA-256 para comprobar que nada fue alterado
+  app/                     las dos piezas (un archivo HTML por modo)
+  ajustes/                 configuracion del perfil de la ventana (sin autocompletado)
+  datos/                   se crea solo: perfiles aislados de cada modo
+
+Uso en 3 pasos
+  1. Menu [1] CREAR WALLET (red bloqueada): genera la frase de 24 palabras, hasta 10 cuentas
+     por red (18 redes: EVM, TRON, BTC, LTC, XRP, Stellar, Solana, NEAR, TON, Sui, Aptos, Zcash, Monero), la boveda cifrada con DOS contrasenas (APP y ENVIO) y las tarjetas "Recibir pagos".
+     Anota las 24 palabras EN PAPEL, las dos contrasenas aparte, guarda la boveda .json en dos lugares
+     y la LLAVE DE FIRMA (2FA, htf-llave-firma-....txt) en OTRO lugar separado.
+  2. Menu [3] EN LINEA: pulsa "Abrir archivo" (o arrastra la boveda), escribi la contrasena de la APP, mira saldos y recibi.
+     Para firmar o enviar siempre pide la contrasena de ENVIO + la llave de firma 2FA (la de la app no sirve para mover fondos).
+  3. Montos grandes: en Enviar elegi "Despues, en un dispositivo SIN conexion", pasa la
+     solicitud por pendrive, menu [2] FIRMAR SIN CONEXION (Abrir archivo, sin pegar texto), y transmiti la firmada desde el modo en linea con "Abrir archivo".
+
+Primera vez: menu [5] comprueba las huellas y muestra la HUELLA MAESTRA (16 caracteres).
+  Anotala en papel. Si algun dia cambia, alguien modifico la billetera y sus huellas: NO la abras.
+
+Novedades de esta version (estilo Web 2.0 + blindaje)
+  - Nuevo diseno en las dos piezas (cabecera negra brillante, botones de gel, tarjetas por red).
+  - Anti-virus de portapapeles: para enviar a un destino NUEVO hay que escribir sus ultimos 4
+    caracteres leyendolos de la fuente original. Firmar sin conexion siempre los pide.
+  - Anti-envenenamiento de direcciones: si el destino se parece (mismo principio y final) a una
+    direccion tuya o a una a la que ya enviaste, pero no es la misma, se bloquea el envio.
+  - Freno a intentos de contrasena: tras 3 errores hay que esperar (sube hasta 2 minutos).
+  - Cuenta regresiva visible del auto-bloqueo (5 min) y borrado de claves al cerrar la ventana.
+  - Boton de "modo privado" (ojo) que oculta saldos y direcciones para compartir pantalla.
+  - Filtro "Solo con saldo". Las tarjetas con fondos se resaltan en dorado.
+  - Boveda: parametros de cifrado acotados y validados (un archivo alterado no puede colgar la app),
+    comparacion de la verificacion en tiempo constante.
+  - Bitcoin/Litecoin: se rechaza una tarifa anormal (>1000 sat/vB) informada por el servidor.
+  - Las wallets guardadas en el generador ya no dejan la lista de direcciones en texto plano.
+
+Telefonos
+  El lanzador solo funciona en PC. En Android abri el .html con Chrome (modo avion para crear).
+  En iPhone Safari abre mal archivos locales: usalo solo para ver y crea/firma en la PC.
+
+Limites honestos
+  - La cartera en linea no se probo contra servidores reales (solo simulados): empeza con montos chicos.
+  - El .bat de Windows no se pudo ejecutar donde se desarrollo (la version Linux si). Si falla, usa la opcion [4].
+  - Las tarjetas muestran siempre USDT y USDC; otros tokens aparecen solo si tenes saldo.
+  - Sin envio en TON, XRP, Stellar, Sui, Aptos, Zcash, tokens SPL de Solana ni Monero. Solana no se firma sin conexion.
+  - Las bovedas hechas antes (una sola contrasena) siguen abriendo con esa contrasena.
+  - La cartera solo abre con la boveda cifrada (no con las 24 palabras) o en modo 'Solo ver'.
+  - Litecoin/XRP/Stellar y sus servidores tampoco se probaron en vivo (solo simulados).
+  - Confirma en el explorador las direcciones de contrato USDT/USDC antes de montos altos.
+  - La wallet guardada dentro de la app vive en la carpeta datos/. Conserva siempre el .json y el papel.

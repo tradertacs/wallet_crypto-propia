@@ -1,0 +1,175 @@
+
+</head>
+<body>
+<main>
+<header class="top">
+  <div class="brand"><div class="mark" aria-hidden="true"></div><h1>Generador de Wallet<small>18 redes · hasta 10 cuentas · 100 % offline</small></h1></div>
+  <div class="tools">
+    <div class="pill">Trader HTF</div>
+  </div>
+</header>
+
+<div class="card warn">
+<p><strong>Antes de generar:</strong> modo avión + ventana privada. Quien tenga la frase o la clave controla los fondos; si las perdés, no hay recuperación. Este archivo no tiene ninguna conexión a internet.</p>
+<div class="badges">
+  <span class="badge" id="bNet">…</span>
+  <span class="badge" id="bCsp">…</span>
+  <span class="badge" id="bTest">AUTOTEST…</span>
+  <span class="badge" id="bLocal">…</span>
+  <span class="badge" id="bHash">…</span>
+</div>
+</div>
+
+<div class="card hidden" id="saved">
+  <div class="step"><b>★</b>Tus wallets guardadas</div>
+  <div class="mini">Quedan guardadas SOLO cifradas. Sin la contraseña no se pueden abrir.</div>
+  <div id="savedList"></div>
+</div>
+
+<div class="card" id="start">
+  <div class="step"><b>1</b>Crear la wallet</div>
+  <label class="l" for="acN">¿Cuántas cuentas (wallets) querés por red? · 1 a 10</label>
+  <select id="acN"><option value="1">1 cuenta</option><option value="2">2 cuentas</option><option value="3">3 cuentas</option><option value="4">4 cuentas</option><option value="5">5 cuentas</option><option value="6">6 cuentas</option><option value="7">7 cuentas</option><option value="8">8 cuentas</option><option value="9">9 cuentas</option><option value="10">10 cuentas</option></select>
+  <div class="mini" style="margin:4px 0 8px">Todas salen de la MISMA frase de 24 palabras: BNB/BSC y Ethereum y demás EVM, USDT/USDC, TRON, Bitcoin, Litecoin, XRP, Stellar, Solana, NEAR, TON (Gram), Sui y Aptos. Cada cuenta tiene su dirección y su clave propias.</div>
+  <button class="primary" id="gen" disabled>Generar wallet nueva (24 palabras)</button>
+  <details style="margin-top:10px">
+    <summary>Seguridad extra (opcional)</summary>
+    <label class="l" for="pp">Frase extra · “palabra 25” (BIP39)</label>
+    <input type="password" id="pp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vacío = sin frase extra">
+    <div class="mini" style="margin-top:4px">Con frase extra, las 24 palabras SOLAS no abren la wallet: quien robe el papel no puede nada. Pero si perdés la frase extra, perdés los fondos. No se guarda en ningún archivo.</div>
+    <label class="l" for="entIn">Entropía propia · tirá un dado 30 veces o teclea al azar</label>
+    <input type="text" id="entIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="se MEZCLA con el generador del sistema, nunca lo reemplaza">
+  </details>
+  <details style="margin-top:10px">
+    <summary>Ya tengo una wallet: restaurar o importar</summary>
+    <div class="seg" id="rmode" style="margin-top:8px"><button data-v="words">Frase 12/24</button><button data-v="vault">Respaldo cifrado</button><button data-v="hex">Clave hex (EVM/TRON)</button></div>
+    <div id="r_words">
+      <label class="l" for="mnIn">Frase de recuperación (12 o 24 palabras)</label>
+      <input type="password" id="mnIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="palabra1 palabra2 …">
+      <label class="l" for="ppR">Frase extra (palabra 25) — solo si la usaste</label>
+      <input type="password" id="ppR" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div class="row" style="margin-top:7px"><button id="mnBtn">Restaurar con esta frase</button></div>
+      <div class="status" id="mnOut"></div>
+    </div>
+    <div id="r_vault" class="hidden">
+      <label class="l" for="ksIn">Texto del respaldo (JSON) — archivo .json o el QR del respaldo</label>
+      <textarea id="ksIn" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder='{"version":3, ...}'></textarea>
+      <label class="l" for="ksPw">Contraseña de ese respaldo (la de ENVÍO)</label>
+      <input type="password" id="ksPw" autocomplete="off">
+      <label class="l" for="ppV">Frase extra (palabra 25) — solo si la bóveda la usa</label>
+      <input type="password" id="ppV" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label class="l" for="ksLl">Llave de firma (2FA) — solo si la bóveda la usa: pegá el código «htf2fa1…»</label>
+      <input type="password" id="ksLl" autocomplete="off" spellcheck="false">
+      <div class="row" style="margin-top:7px"><button id="ksRestore">Restaurar</button></div>
+      <div class="status" id="ksRestoreOut"></div>
+    </div>
+    <div id="r_hex" class="hidden">
+      <label class="l" for="chk">Clave privada (64 caracteres hex) — solo EVM y TRON</label>
+      <input type="password" id="chk" placeholder="0x…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div class="row" style="margin-top:7px"><button id="chkBtn">Crear tarjeta con esta clave</button></div>
+      <div class="status" id="chkOut"></div>
+    </div>
+  </details>
+</div>
+
+<div class="work hidden" id="custom">
+ <div class="side">
+  <div class="card">
+    <div class="step"><b>2</b>Red y tarjeta</div>
+    <div id="accBox" class="hidden"><label class="l">Cuenta</label><div class="seg accs" id="accs"></div><div class="mini" id="accTxt"></div></div>
+    <div class="nets" id="nets"></div>
+    <div class="mini" id="netNote" style="margin-top:6px"></div>
+    <div class="addr"><code id="addrTxt"></code><button id="copyAddr">Copiar</button></div>
+    <div class="status" id="copyHint"></div>
+    <details style="margin-top:10px">
+      <summary>Diseño de la tarjeta</summary>
+      <label class="l">Logo de la red <span style="text-transform:none;letter-spacing:0">(opcional · cuadrado)</span></label>
+      <div class="logo-row">
+        <span class="logo-prev" id="logoPrev"></span>
+        <label class="filebtn">Logo para <b id="logoNet">BSC</b><input type="file" id="logoIn" accept="image/png,image/jpeg,image/webp" hidden></label>
+        <button id="logoDel">Restablecer</button>
+      </div>
+      <div class="opts">
+        <div><label class="l" for="tag">Texto bajo el nombre</label><input type="text" id="tag" value="RECIBIR PAGOS" maxlength="22"></div>
+        <div><label class="l">Formato del respaldo</label><div class="seg" id="layout"><button data-v="h">Horizontal</button><button data-v="v">Vertical</button></div></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="step"><b>3</b>Proteger con contraseña propia</div>
+    <label class="switch"><input type="checkbox" id="showKey" checked> Incluir el panel del respaldo en la tarjeta</label>
+    <div class="seg" id="keyMode" style="margin-top:8px"><button data-v="enc">Cifrado (recomendado)</button><button data-v="vis">Clave visible</button></div>
+    <details class="sub encd" id="encWrap"><summary>🔒 Proteger la wallet · contraseñas + llave de firma (2FA)</summary>
+    <div id="encBox">
+      <div class="mini"><b>Dos contraseñas distintas.</b> La de la <b>APP</b> solo abre la cartera y muestra saldos y direcciones (no puede firmar nada). La de <b>ENVÍO</b> es la que protege tu frase y se pide cada vez que firmás o enviás.</div>
+      <label class="l" for="pwA">1 · Contraseña de la APP — para abrir y ver (mínimo 10)</label>
+      <input type="password" id="pwA" autocomplete="new-password">
+      <div class="row" style="margin-top:7px"><button id="genPwA" type="button">Generar contraseña de la app</button></div>
+      <div class="pwbox hidden" id="pwAShowBox"><code id="pwAShow"></code><span>Anotala en papel. No se vuelve a mostrar.</span></div>
+      <label class="l" for="pwA2">Repetir contraseña de la app</label>
+      <input type="password" id="pwA2" autocomplete="new-password">
+      <label class="l" for="pw" style="margin-top:12px">2 · Contraseña de ENVÍO — para firmar y enviar (mínimo 12, distinta de la anterior)</label>
+      <input type="password" id="pw" autocomplete="new-password">
+      <div class="row" style="margin-top:7px"><button id="genPw" type="button">Generar contraseña de envío segura</button></div>
+      <div class="pwbox hidden" id="pwShowBox"><code id="pwShow"></code><span>Anotala en papel ahora y guardala separada del respaldo. No se vuelve a mostrar. Cada wallet debe tener la suya: no se acepta repetir.</span></div>
+      <div class="meter"><i id="meter"></i></div>
+      <div class="status" id="meterTxt"></div>
+      <label class="l" for="pw2">Repetir contraseña de envío</label>
+      <input type="password" id="pw2" autocomplete="new-password">
+      <label class="switch" style="margin-top:8px"><input type="checkbox" id="keepApp" checked> Guardar también dentro de esta app (cifrada con tus contraseñas)</label>
+      <div class="row" style="margin-top:9px"><button id="encBtn">Cifrar respaldo</button><button id="dlks" disabled>Bóveda .json</button></div>
+      <div class="status" id="encStatus"></div>
+      <div class="llbox hidden" id="llBox">
+        <b>🔑 Tu LLAVE DE FIRMA (2FA)</b>
+        <div class="mini">Para firmar o enviar vas a necesitar <b>la contraseña de ENVÍO + esta llave</b>. Si alguien roba tu bóveda y tu contraseña, sin la llave no puede mover nada. Guardala <b>separada</b> de la bóveda (otro pendrive o en papel). Si la perdés, recuperás todo con las 24 palabras.</div>
+        <code id="llShow"></code>
+        <div class="row" style="margin-top:7px"><button id="llDl" type="button">Descargar llave (.txt)</button><button id="llCopy" type="button">Ya la anoté / guardé</button></div>
+      </div>
+    </div>
+    </details>
+  </div>
+
+  <div class="card" id="dl">
+    <div class="step"><b>4</b>Guardar todo</div>
+    <div class="sub hidden" id="quiz">
+      <label class="l">Comprobá que anotaste bien la frase: escribí las palabras pedidas</label>
+      <div class="opts" style="grid-template-columns:repeat(3,1fr)">
+        <div><label class="l" for="q0">Palabra #<b id="q0n"></b></label><input type="text" id="q0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+        <div><label class="l" for="q1">Palabra #<b id="q1n"></b></label><input type="text" id="q1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+        <div><label class="l" for="q2">Palabra #<b id="q2n"></b></label><input type="text" id="q2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+      </div>
+      <div class="row" style="margin-top:7px"><button id="qBtn">Comprobar mi papel</button></div>
+      <div class="status" id="qOut"></div>
+    </div>
+    <label class="l" for="saveScope">Qué guardar</label><select id="saveScope"><option value="all">Todas las cuentas</option><option value="one">Solo la cuenta que estoy viendo</option></select>
+    <div class="row" style="margin-top:8px">
+      <button id="saveDir" class="primary" style="flex:1 1 100%">Guardar todo en el pendrive (carpeta)</button>
+      <button id="saveZip">Descargar todo en un ZIP</button>
+    </div>
+    <div class="status" id="saveOut">Se guardan: bóveda cifrada, tarjetas para compartir y respaldos cifrados de las 18 redes, y la lista de direcciones. Las 24 palabras NO se guardan en archivos.</div>
+    <div class="row" style="margin-top:8px"><button id="dlShare">PNG compartir (esta red)</button><button id="dlBackup">PNG respaldo (esta red)</button></div>
+    <details style="margin-top:10px">
+      <summary>Ver frase y claves en pantalla (solo para anotar)</summary>
+      <div class="row" style="margin-top:8px"><button id="revWords">Ver las 24 palabras</button><button id="revKey">Ver clave de esta red</button></div>
+      <div class="words hidden" id="wordsBox"></div>
+      <div class="keybox hidden" id="keyBox"></div>
+      <div class="mini" style="margin-top:6px">Se ocultan solas a los 40 s. Anotá las palabras a mano en papel; no las fotografíes ni las copies.</div>
+    </details>
+    <ul class="check">
+      <li>Anoté las 24 palabras en papel y las guardé aparte del pendrive.</li>
+      <li>Guardé la contraseña en un lugar distinto al respaldo.</li>
+      <li>Probé con un monto chico antes de recibir pagos grandes.</li>
+    </ul>
+    <div class="row" style="margin-top:9px"><button class="danger" id="wipe">Borrar todo de la pantalla</button></div>
+    <div class="status">Se borra solo tras 10 min sin actividad, 90 s con la pestaña oculta, o al cerrar.</div>
+  </div>
+ </div>
+
+ <div class="card" style="position:sticky;top:8px">
+   <div class="preview"><canvas id="preview"></canvas><button class="veil hidden" id="veil">TOCÁ PARA VER LA CLAVE<br>SE OCULTA SOLA EN 20 S</button></div>
+ </div>
+</div>
+<div class="status" id="wipeMsg" style="text-align:center"></div>
+<div class="foot">TRADER HTF · HIGH TIMEFRAME TRADING</div>
+</main>

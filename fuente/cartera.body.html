@@ -1,0 +1,79 @@
+</head>
+<body>
+<main>
+<header class="top">
+  <div class="brand"><div class="mark" aria-hidden="true"></div><h1>Cartera HTF<small>Saldos · Recibir · Enviar</small></h1></div>
+  <div class="tools">
+    <span class="timer hidden" id="tmr" title="La sesión se cierra sola por inactividad">5:00</span>
+    <button class="ib ghost" id="privT" type="button" title="Ocultar / mostrar saldos (modo privado)" aria-label="Ocultar saldos" aria-pressed="false"></button>
+    <div class="pill lock" id="mode">BLOQUEADA</div>
+  </div>
+</header>
+
+<div class="card warn">
+  <p><strong>Cartera en línea con lista cerrada de servidores.</strong> El navegador bloquea cualquier conexión que no esté en la lista. Las claves se calculan en memoria solo para firmar y se borran al instante: nunca se guardan ni se envían. Para ahorros grandes, firmá en un dispositivo sin conexión.</p>
+  <div class="badges secbar"><span class="badge" id="bTest">Autotest…</span><span class="badge ok">CSP · servidores fijos</span><span class="badge ok">Claves solo en memoria</span><span class="badge ok" id="bLock">Auto-bloqueo 5 min</span></div>
+  <details style="margin-top:12px"><summary>Servidores permitidos</summary><pre id="hosts" class="mini" style="white-space:pre-wrap;margin:10px 0 0;font-family:var(--mono)"></pre></details>
+</div>
+
+<section class="unlockwrap" id="unlock">
+ <div class="card">
+  <div class="step"><b>1</b>Abrí tu wallet</div>
+  <div class="strip" id="strip"></div>
+  <div class="seg" id="umode"><button data-v="vault">Bóveda cifrada</button><button data-v="watch">Solo ver (direcciones)</button></div>
+  <div id="u_vault">
+    <div class="status ok hidden" id="vSaved">✓ Bóveda recordada en esta app (cifrada). Solo escribí la contraseña de la app. <button id="vForget" type="button" style="margin-left:6px;padding:5px 10px">Olvidar</button></div>
+    <div id="vPick">
+      <label class="l" for="vFile">Bóveda (archivo htf-boveda-….json)</label>
+      <input type="file" id="vFile" accept=".json,application/json,text/plain">
+      <details class="paste"><summary>¿No tenés el archivo? Pegá el texto</summary><textarea id="vTxt" autocomplete="off" spellcheck="false" placeholder='{"version":3,…}'></textarea></details>
+    </div>
+    <div class="status" id="vInfo"></div>
+    <label class="l" for="vPw" id="vPwL">Contraseña de la app</label>
+    <input type="password" id="vPw" autocomplete="off" spellcheck="false">
+    <div id="vPpBox" class="hidden"><label class="l" for="vPp">Frase extra (palabra 25) — esta bóveda la usa</label>
+    <input type="password" id="vPp" autocomplete="off" spellcheck="false"></div>
+    <details style="margin-top:14px"><summary>Opciones</summary>
+      <label class="l" for="uN">Cuentas a mostrar (1 a 10)</label>
+      <select id="uN"><option value="1">1 cuenta</option><option value="2">2 cuentas</option><option value="3">3 cuentas</option><option value="4">4 cuentas</option><option value="5">5 cuentas</option><option value="6">6 cuentas</option><option value="7">7 cuentas</option><option value="8">8 cuentas</option><option value="9">9 cuentas</option><option value="10">10 cuentas</option></select>
+    </details>
+    <label class="switch" style="margin-top:14px"><input type="checkbox" id="uRem"> Recordar esta bóveda en esta app (queda cifrada)</label>
+    <button class="primary" id="vGo" style="margin-top:16px" disabled>Abrir cartera</button>
+  </div>
+  <div id="u_words" class="hidden">
+    <label class="l" for="wMn">Frase de recuperación (12 o 24 palabras)</label>
+    <input type="password" id="wMn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="palabra1 palabra2 …">
+    <label class="l" for="wPp">Frase extra (palabra 25) — solo si la usaste</label>
+    <input type="password" id="wPp" autocomplete="off" spellcheck="false">
+    <button class="primary" id="wGo" style="margin-top:16px" disabled>Abrir cartera</button>
+  </div>
+  <div id="u_watch" class="hidden">
+    <label class="l" for="aTxt">Pegá tus direcciones (por ejemplo, el contenido de direcciones.txt)</label>
+    <textarea id="aTxt" autocomplete="off" spellcheck="false" placeholder="BSC 0x…&#10;TRON T…&#10;Bitcoin bc1q…"></textarea>
+    <div class="hint">Sin claves: solo permite ver saldos y recibir. No se puede enviar.</div>
+    <button class="primary" id="aGo" style="margin-top:16px">Ver saldos</button>
+  </div>
+  <div class="status" id="uOut"></div>
+ </div>
+ <div class="card">
+  <div class="step"><b>⇄</b>Firma sin conexión</div>
+  <div class="mini">¿Tenés una solicitud de envío guardada? Firmala en un dispositivo SIN internet, o transmití una ya firmada. No hace falta abrir la cartera.</div>
+  <div class="row" style="margin-top:12px"><button id="tSign">Firmar sin conexión</button><button id="tBc">Transmitir firmada</button></div>
+ </div>
+</section>
+
+<section id="app" class="hidden">
+  <div class="toolbar">
+    <button id="refresh">↻ Actualizar</button><button id="tVer">✓ Verificar direcciones</button><button id="tSign2">Firmar sin conexión</button><button id="tBc2">Transmitir firmada</button>
+    <span class="sp"></span>
+    <label class="switch" style="margin:0"><input type="checkbox" id="onlyBal"> Solo con saldo</label>
+    <button id="logout" class="danger">⏻ Cerrar sesión</button>
+  </div>
+  <div id="accWrap" class="hidden card" style="padding:14px"><div class="seg accs" id="accBar" style="margin:0"></div><div class="mini" id="accTxt" style="margin-top:8px"></div></div>
+  <div id="cards" class="grid"></div>
+  <div class="hint">Probá siempre con un monto chico primero. Si un saldo dice “No se pudo leer”, el servidor público estuvo ocupado: tocá “Actualizar”. Monero no se puede ver ni enviar con solo la dirección. TON, XRP, Stellar, Sui, Aptos y Zcash: ver saldo y recibir; el envío se hace en su app importando la clave. Solana se firma solo en el momento (vence en ~1 minuto). “Explorador” copia el enlace para tu navegador normal.</div>
+</section>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mbox"><div class="mh"><b id="mTitle"></b><button id="mClose" aria-label="Cerrar">✕</button></div><div id="mBody"></div></div></div>
+<div class="foot">TRADER HTF · HIGH TIMEFRAME TRADING</div>
+</main>
