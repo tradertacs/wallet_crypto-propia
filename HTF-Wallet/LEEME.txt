@@ -2,8 +2,8 @@ HTF WALLET  -  LEEME
 =====================
 
 PARA QUE SIRVE
-  Billetera propia de uso diario: las claves son solo tuyas. Hasta 10 cuentas por red,
-  todas de la misma frase de 24 palabras, cada una con sus propias direcciones.
+  Billetera propia de uso diario: las claves son solo tuyas. Hasta 10 cuentas en las 18 redes,
+  todas dentro de UNA boveda cifrada (.json), cada una con sus propias direcciones.
   Usa una cuenta distinta para cada broker o fuente de ingresos: asi nada se mezcla y no
   le das excusas al broker ("esa wallet aparece en otra cuenta / viene de otra fuente").
   Ejemplos: depositar en tu broker desde su propia cuenta - recibir pagos en una cuenta solo
@@ -21,10 +21,11 @@ Contenido
   datos/                   se crea solo: perfiles aislados de cada modo
 
 Uso en 3 pasos
-  1. Menu [1] CREAR WALLET (red bloqueada): genera la frase de 24 palabras, hasta 10 cuentas
+  1. Menu [1] CREAR WALLET (red bloqueada): genera la wallet (sin frase de palabras), hasta 10 cuentas
      por red (18 redes: EVM, TRON, BTC, LTC, XRP, Stellar, Solana, NEAR, TON, Sui, Aptos, Zcash, Monero), la boveda cifrada con DOS contrasenas (APP y ENVIO) y las tarjetas "Recibir pagos".
-     Anota las 24 palabras EN PAPEL, las dos contrasenas aparte, guarda la boveda .json en dos lugares
-     y la LLAVE DE FIRMA (2FA, htf-llave-firma-....txt) en OTRO lugar separado.
+     Anota las dos contrasenas EN PAPEL, guarda la boveda .json en DOS lugares y la LLAVE DE FIRMA
+     (2FA, htf-llave-firma-....txt) en OTRO lugar separado, tambien en dos. NO HAY FRASE DE PALABRAS:
+     sin boveda + contrasena de ENVIO + llave no se puede enviar ni recuperar.
   2. Menu [3] EN LINEA: pulsa "Abrir archivo" (o arrastra la boveda), escribi la contrasena de la APP, mira saldos y recibi.
      Para firmar o enviar siempre pide la contrasena de ENVIO + la llave de firma 2FA (la de la app no sirve para mover fondos).
   3. Montos grandes: en Enviar elegi "Despues, en un dispositivo SIN conexion", pasa la
@@ -49,8 +50,13 @@ Novedades de esta version (estilo Web 2.0 + blindaje)
   - Las wallets guardadas en el generador ya no dejan la lista de direcciones en texto plano.
   - MONERO: 10 cuentas (subdirecciones estandar 8...). En la cartera, boton "Solo-vista (Feather)":
     arma la ficha (direccion principal + clave de vista + altura de restauracion + 10 cuentas) para
-    ver el saldo EXACTO en Feather sin poder mover fondos. Para enviar: Feather con las 25 palabras.
+    ver el saldo EXACTO en Feather sin poder mover fondos. Para enviar: Feather con la frase Monero de 25 palabras (generador > Monero > Ver clave).
     Verificado contra monero-ts (la libreria oficial de Monero).
+  - SIN FRASE DE PALABRAS: el respaldo es la boveda .json + contrasena de ENVIO + llave 2FA.
+    El generador no deja guardar hasta descargar o anotar la llave.
+  - Redes en LISTA (una debajo de la otra); las que tienen saldo suben solas arriba ("CON SALDO").
+  - Zcash en las 10 cuentas (m/44'/133'/0'/0/N). Arreglado: "Ver clave de esta red" mostraba
+    siempre la clave de la cuenta 1; ahora muestra la de la cuenta elegida.
 
 Telefonos
   El lanzador solo funciona en PC. En Android abri el .html con Chrome (modo avion para crear).
@@ -60,9 +66,9 @@ Limites honestos
   - La cartera en linea no se probo contra servidores reales (solo simulados): empeza con montos chicos.
   - El .bat de Windows no se pudo ejecutar donde se desarrollo (la version Linux si). Si falla, usa la opcion [4].
   - Las tarjetas muestran siempre USDT y USDC; otros tokens aparecen solo si tenes saldo.
-  - Sin envio en TON, XRP, Stellar, Sui, Aptos, Zcash, tokens SPL de Solana ni Monero. Solana no se firma sin conexion.
+  - Sin envio en TON, XRP, Stellar, Sui, Aptos, Zcash, tokens SPL de Solana ni Monero (Zcash: clave WIF en Zashi/YWallet). Solana no se firma sin conexion.
   - Las bovedas hechas antes (una sola contrasena) siguen abriendo con esa contrasena.
-  - La cartera solo abre con la boveda cifrada (no con las 24 palabras) o en modo 'Solo ver'.
+  - La cartera solo abre con la boveda cifrada o en modo 'Solo ver'.
   - Litecoin/XRP/Stellar y sus servidores tampoco se probaron en vivo (solo simulados).
   - Confirma en el explorador las direcciones de contrato USDT/USDC antes de montos altos.
   - La wallet guardada dentro de la app vive en la carpeta datos/. Conserva siempre el .json y el papel.

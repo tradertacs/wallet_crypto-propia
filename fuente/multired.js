@@ -2680,14 +2680,14 @@ function evmFromPriv(pk) {
   const Q = pmul(b2n(pk)), pub = new Uint8Array(64); pub.set(big2bytes(Q[0]), 0); pub.set(big2bytes(Q[1]), 32);
   return checksum(hex(keccak256(pub).slice(12)));
 }
-// Cuentas 1–10 de la misma frase (la cuenta 1 = índice 0 = la de siempre). Zcash: solo la cuenta 1. Monero: cuenta N = subdirección estándar (N-1, 0).
+// Cuentas 1–10 de la misma frase (la cuenta 1 = índice 0 = la de siempre). Zcash: cuenta N = m/44'/133'/0'/0/(N-1) (la cuenta 1 es la de siempre). Monero: cuenta N = subdirección estándar (N-1, 0).
 const MAXACC = 10;
 function pathAt(fam, i) {
   if (!(i >= 0 && i < MAXACC)) throw new Error('Cuenta fuera de rango');
   if (fam === 'evm') return "m/44'/60'/0'/0/" + i; if (fam === 'tron') return "m/44'/195'/0'/0/" + i; if (fam === 'btc') return "m/84'/0'/0'/0/" + i;
   if (fam === 'sol') return "m/44'/501'/" + i + "'/0'"; if (fam === 'ton') return "m/44'/607'/" + i + "'"; if (fam === 'near') return "m/44'/397'/" + i + "'";
   if (fam === 'sui') return "m/44'/784'/" + i + "'/0'/0'"; if (fam === 'apt') return "m/44'/637'/" + i + "'/0'/0'";
-  if (fam === 'ltc') return "m/84'/2'/0'/0/" + i; if (fam === 'xrp') return "m/44'/144'/0'/0/" + i; if (fam === 'xlm') return "m/44'/148'/" + i + "'";
+  if (fam === 'ltc') return "m/84'/2'/0'/0/" + i; if (fam === 'zec') return "m/44'/133'/0'/0/" + i; if (fam === 'xrp') return "m/44'/144'/0'/0/" + i; if (fam === 'xlm') return "m/44'/148'/" + i + "'";
   if (i !== 0) throw new Error('Esta red solo tiene la cuenta 1'); return PATHS[fam];
 }
 function privAt(seed, fam, i) { return (fam === 'sol' || fam === 'ton' || fam === 'near' || fam === 'xlm' || fam === 'sui' || fam === 'apt') ? slip10Ed(seed, pathAt(fam, i)) : bip32Path(seed, pathAt(fam, i)); }
@@ -2706,7 +2706,7 @@ function addressesFromSeed(seed, i = 0) {
   const xl = slip10Ed(seed, pathAt('xlm', i)); a.xlm = xlmAddress(ed25519Pub(xl)); zero(xl);
   const su = slip10Ed(seed, pathAt('sui', i)); a.sui = suiAddress(ed25519Pub(su)); zero(su);
   const ap = slip10Ed(seed, pathAt('apt', i)); a.apt = aptAddress(ed25519Pub(ap)); zero(ap);
-  if (i === 0) { const z = bip32Path(seed, PATHS.zec); a.zec = zecAddress(z); zero(z); }
+  const z = bip32Path(seed, pathAt('zec', i)); a.zec = zecAddress(z); zero(z);
   const s = slip10Ed(seed, pathAt('sol', i)); a.sol = b58(ed25519Pub(s)); zero(s);
   const tn = slip10Ed(seed, pathAt('ton', i)); a.ton = tonAddress(ed25519Pub(tn)); zero(tn);
   const nr = slip10Ed(seed, pathAt('near', i)); a.near = hex(ed25519Pub(nr)); zero(nr);
@@ -2721,7 +2721,7 @@ function keysFromSeed(seed, net, i = 0) { // formato nativo de cada red, listo p
   if (net === 'ltc') { const k = bip32Path(seed, pathAt('ltc', i)); const o = [['Clave WIF (SegWit: en Electrum-LTC, anteponer p2wpkh:)', ltcWif(k)]]; zero(k); return o; }
   if (net === 'xrp') { const k = bip32Path(seed, pathAt('xrp', i)); const o = [['Clave privada (hex; en xrpl.js se usa «00» + esta clave)', hex(k)]]; zero(k); return o; }
   if (net === 'xlm') { const k = slip10Ed(seed, pathAt('xlm', i)), o = [['Clave secreta (S…, formato Stellar)', xlmSecret(k)], ['Semilla (hex, 32 bytes)', hex(k)]]; zero(k); return o; }
-  if (net === 'zec') { const k = bip32Path(seed, PATHS.zec); const o = [['Clave WIF (transparente)', wif(k)]]; zero(k); return o; }
+  if (net === 'zec') { const k = bip32Path(seed, pathAt('zec', i)); const o = [['Clave WIF (transparente · en Zashi/YWallet: importar clave privada)', wif(k)]]; zero(k); return o; }
   if (net === 'sol') {
     const k = slip10Ed(seed, pathAt('sol', i)), pub = ed25519Pub(k), o = [['Clave privada (base58, formato Phantom/Solflare)', b58(cat(k, pub))], ['Semilla (hex, 32 bytes)', hex(k)]]; zero(k); return o;
   }
@@ -3519,8 +3519,8 @@ function cardData(net, withVis) {
   const T = NETS[net], seed = S.kind === 'seed';
   const d = {
     address: netAddr(net), created: S.created, stamp: S.stamp,
-    info: seed ? (S.count > 1 ? 'CUENTA ' + (S.acct + 1) + ' DE ' + S.count + ' · ' : '') + 'UNA FRASE · ' + (S.acct ? '17' : '18') + ' REDES · 1 CONTRASEÑA' : 'MISMA CLAVE: REDES EVM (0x…) Y TRON (T…)',
-    hint: seed ? (S.hasPass ? 'Para restaurar: escaneá el QR, guardá el texto como .json y abrilo en este generador con tu contraseña y tu frase extra.' : 'Para restaurar: escaneá el QR, guardá el texto como .json y abrilo en este generador con tu contraseña. Las 24 palabras restauran todo igual.')
+    info: seed ? (S.count > 1 ? 'CUENTA ' + (S.acct + 1) + ' DE ' + S.count + ' · ' : '') + 'UNA BÓVEDA · 18 REDES · 1 CONTRASEÑA' : 'MISMA CLAVE: REDES EVM (0x…) Y TRON (T…)',
+    hint: seed ? (S.hasPass ? 'Para restaurar: escaneá el QR, guardá el texto como .json y abrilo en este generador con tu contraseña y tu frase extra.' : 'Para restaurar: escaneá el QR, guardá el texto como .json y abrilo en este generador con tu contraseña de ENVÍO y tu llave 2FA.')
       : (T.fam === 'tron' ? 'Para restaurar: escaneá el QR, guardá el texto como .json, abrilo en el generador HTF y luego importá la clave en TronLink.' : 'Para restaurar: escaneá el QR, guardá el texto como .json e importalo en MetaMask o en el generador HTF.')
   };
   if (withVis) { const k = keyInfo(net); d.keyText = k.text; d.keyLabel = k.label; }
@@ -3573,7 +3573,7 @@ function renderAccs() {
     b.onclick = () => { S.acct = i; S.addrs = addressesFromSeed(S.seed, i); if (!netAddr(S.net)) S.net = 'bsc'; hideReveal(); applyTheme(); renderAccs(); redraw(); };
     box.appendChild(b);
   }
-  $('accTxt').textContent = 'Cuenta ' + (S.acct + 1) + ' de ' + S.count + ' · cada cuenta tiene su propia dirección y clave en cada red (Zcash: solo la cuenta 1; Monero: una subdirección por cuenta).';
+  $('accTxt').textContent = 'Cuenta ' + (S.acct + 1) + ' de ' + S.count + ' · cada cuenta tiene su propia dirección y clave en cada una de las 18 redes (Monero: una subdirección por cuenta).';
 }
 function refreshNets() {
   document.querySelectorAll('#nets button').forEach(b => {
@@ -3593,10 +3593,9 @@ function redraw() {
   $('dlBackup').disabled = needEnc;
   $('dlBackup').textContent = S.keyMode === 'enc' ? (needEnc ? 'PNG respaldo (primero cifrá)' : 'PNG respaldo cifrado') : 'PNG respaldo (clave visible)';
   $('encBox').classList.toggle('hidden', S.keyMode !== 'enc');
-  const blocked = S.fresh && !S.quizOk;
+  const blocked = S.fresh && S.llave && !S.llSaved;
   $('saveDir').disabled = $('saveZip').disabled = !S.encJson || blocked;
-  $('quiz').classList.toggle('hidden', !S.fresh || S.quizOk);
-  if (S.encJson && blocked) { $('saveOut').className = 'status'; $('saveOut').textContent = 'Falta un paso: comprobá tu papel con las 3 palabras pedidas arriba. Así sabemos que la frase quedó bien anotada antes de guardar.'; }
+  if (S.encJson && blocked) { $('saveOut').className = 'status'; $('saveOut').textContent = 'Falta un paso: guardá tu LLAVE 2FA (botón “Descargar llave” o “Ya la anoté”). Sin la llave no se puede enviar y no hay otra forma de recuperarla.'; }
 }
 for (const [id, n] of Object.entries(NETS)) {
   const b = document.createElement('button'); b.dataset.net = id; b.setAttribute('aria-pressed', id === S.net);
@@ -3673,7 +3672,7 @@ $('gen').onclick = async () => {
   if (navigator.onLine && !APPMODE && !confirm('Estás conectado a internet. Lo más seguro es activar el modo avión antes de generar. ¿Generar igual?')) return;
   const pp = $('pp').value; $('pp').value = '';
   await load('seed', newEntropyMixed(), null, '', pp);
-  S.fresh = true; S.quizOk = false; setupQuiz(); redraw();
+  S.fresh = true; S.quizOk = true; S.llSaved = false; redraw();
   $('encStatus').textContent = 'Cada contraseña es solo para ESTA wallet; no se guarda en ningún lado.';
 };
 $('mnBtn').onclick = async () => {
@@ -3754,6 +3753,7 @@ $('encBtn').onclick = async () => {
     if (hex(back.bytes) !== hex(payload)) throw new Error('La verificación del cifrado falló.');
     zero(back.bytes);
     S.usedPw.add(ph); S.encJson = JSON.stringify(ks);
+    S.llSaved = false; $('llBox').classList.remove('done');
     if (ks.htfq) { S.llave = LS; $('llShow').textContent = LS.replace(/(.{8})/g, '$1 ').trim(); $('llBox').classList.remove('hidden'); } else { S.llave = null; $('llBox').classList.add('hidden'); }
     $('pw').value = ''; $('pw2').value = ''; $('pwA').value = ''; $('pwA2').value = ''; $('pwAShow').textContent = ''; $('pwAShowBox').classList.add('hidden'); $('pw').oninput(); $('pwShow').textContent = ''; $('pwShowBox').classList.add('hidden');
     $('dlks').disabled = false;
@@ -3789,9 +3789,9 @@ function renderSaved() {
     const e = w.label ? null : ((w.accts && w.accts[0] && w.accts[0].evm) || ('0x' + w.id));
     d.innerHTML = '<div><b></b><div class="mini"></div></div><div class="row"><button class="op">Abrir</button><button class="dl">Borrar</button></div><div class="swf hidden"><label class="l">Contraseña de ENVÍO de esta wallet</label><input type="password" class="swp" autocomplete="off">' + (vaultNeeds2fa(w.vault) ? '<label class="l">Llave de firma (2FA): pegá el código «htf2fa1…»</label><input type="password" class="swk" autocomplete="off" spellcheck="false">' : '') + (w.pp ? '<label class="l">Frase extra (palabra 25)</label><input type="password" class="swq" autocomplete="off">' : '') + '<div class="row" style="margin-top:7px"><button class="go primary">Abrir wallet</button></div><div class="status"></div></div>';
     d.querySelector('b').textContent = w.label || (e.slice(0, 8) + '…' + e.slice(-6));
-    d.querySelector('.mini').textContent = (w.kind === 'seed' ? w.count + (w.count > 1 ? ' cuentas' : ' cuenta') + ' · 24 palabras' : 'clave suelta') + ' · creada ' + w.created;
+    d.querySelector('.mini').textContent = (w.kind === 'seed' ? w.count + (w.count > 1 ? ' cuentas' : ' cuenta') + ' · bóveda' : 'clave suelta') + ' · creada ' + w.created;
     d.querySelector('.op').onclick = () => d.querySelector('.swf').classList.toggle('hidden');
-    d.querySelector('.dl').onclick = () => { if (confirm('¿Borrar esta wallet de la app? Solo se borra la copia cifrada guardada acá; asegurate de tener la bóveda .json o las 24 palabras.')) { localStorage.setItem(STORE, JSON.stringify(storeGet().filter(x => x.id !== w.id))); renderSaved(); } };
+    d.querySelector('.dl').onclick = () => { if (confirm('¿Borrar esta wallet de la app? Solo se borra la copia cifrada guardada acá; asegurate de tener la bóveda .json y tu llave 2FA guardadas en otro lugar.')) { localStorage.setItem(STORE, JSON.stringify(storeGet().filter(x => x.id !== w.id))); renderSaved(); } };
     d.querySelector('.go').onclick = async () => {
       const st = d.querySelector('.status'), btn = d.querySelector('.go'); st.className = 'status'; st.textContent = 'Descifrando… (puede tardar unos segundos)'; btn.disabled = true;
       try {
@@ -3837,7 +3837,7 @@ async function buildFiles(onProgress) {
   const files = [{ name: 'boveda-cifrada.json', data: utf8(S.encJson) }], lines = [];
   const seed = S.kind === 'seed', keep = S.acct, multi = seed && S.count > 1;
   const accts = seed && $('saveScope').value === 'all' ? [...Array(S.count).keys()] : [S.acct];
-  lines.push('WALLET HTF · ' + S.created + (S.stamp ? ' ' + S.stamp.t : ''), '', seed ? 'Una sola frase de 24 palabras genera todas las redes y todas las cuentas. La frase NO está en estos archivos.' : 'Wallet de clave suelta: solo EVM y TRON.', '');
+  lines.push('WALLET HTF · ' + S.created + (S.stamp ? ' ' + S.stamp.t : ''), '', seed ? 'Una sola bóveda cifrada (.json) guarda todas las redes y todas las cuentas. Para enviar hacen falta: bóveda + contraseña de ENVÍO + llave 2FA.' : 'Wallet de clave suelta: solo EVM y TRON.', '');
   if (multi) lines.push(`Cuentas: ${S.count}. Cada cuenta tiene sus propias direcciones y claves.`, '');
   let i = 0, total = 0;
   try {
@@ -3868,7 +3868,7 @@ async function buildFiles(onProgress) {
     '- Para restaurar: abrí el generador HTF sin conexión → “Ya tengo una wallet” → “Respaldo cifrado” → pegá el contenido de boveda-cifrada.json y su contraseña. Se restauran todas las cuentas.',
     S.hasPass ? '- Esta wallet usa FRASE EXTRA (palabra 25). Sin ella ni las 24 palabras ni la bóveda abren la wallet. No está en ningún archivo.' : '',
     '- Para comprobar que ningún archivo se dañó o cambió en el pendrive: huellas-sha256.txt (Linux/Mac: sha256sum -c huellas-sha256.txt · Windows: certutil -hashfile <archivo> SHA256).',
-    '- Guardá la contraseña y las 24 palabras en papel, lejos de este pendrive.');
+    '- Guardá la bóveda en DOS lugares, la llave 2FA aparte (también en dos) y las contraseñas en papel, lejos de este pendrive.');
   files.push({ name: 'direcciones.txt', data: utf8(lines.filter((x, i) => x !== '' || lines[i - 1] !== '').join('\n')) });
   const man = [];
   for (const f of files) man.push(hex(new Uint8Array(await crypto.subtle.digest('SHA-256', f.data))) + '  ' + f.name);
@@ -3919,7 +3919,7 @@ $('revWords').onclick = () => {
 $('revKey').onclick = () => {
   if (!confirm('Vas a ver la clave privada de esta red en pantalla. ¿Continuar?')) return;
   hideReveal(); const box = $('keyBox');
-  const ks = S.kind === 'seed' ? keysFromSeed(S.seed, NETS[S.net].fam, NETS[S.net].fam === 'xmr' ? S.acct : 0) : [['Clave privada (hex)', hex(S.raw)]];
+  const ks = S.kind === 'seed' ? keysFromSeed(S.seed, NETS[S.net].fam, S.acct) : [['Clave privada (hex)', hex(S.raw)]];
   if (S.kind === 'seed' && NETS[S.net].fam === 'xmr') ks.push(['Altura de restauración (Feather / Monero GUI) · creada ' + S.created, String(xmrRestoreHeight(S.created + 'T00:00:00Z'))]);
   for (const [lab, val] of ks) {
     const d = document.createElement('div'), s = document.createElement('small'), c = document.createElement('code');
@@ -3930,7 +3930,7 @@ $('revKey').onclick = () => {
 
 function wipe(silent) {
   zero(S.entropy); zero(S.seed); zero(S.raw);
-  S.entropy = S.seed = S.raw = S.addrs = S.kind = null; S.count = 1; S.acct = 0; S.encJson = null; S.hasPass = false; S.fresh = false; S.quizOk = false; S.revealed = false; clearTimeout(S.veilTimer);
+  S.entropy = S.seed = S.raw = S.addrs = S.kind = null; S.count = 1; S.acct = 0; S.encJson = null; S.hasPass = false; S.fresh = false; S.quizOk = false; S.llSaved = false; S.revealed = false; clearTimeout(S.veilTimer);
   hideReveal();
   const cv = $('preview'); cv.width = cv.height = 0;
   ['chk', 'pw', 'pw2', 'ksPw', 'mnIn', 'ksIn', 'ppR', 'ppV', 'q0', 'q1', 'q2'].forEach(id => $(id).value = '');
@@ -3944,7 +3944,7 @@ function wipe(silent) {
   placeVeil(); refreshNets();
   if (!silent) $('wipeMsg').textContent = 'Todo se borró de la pantalla.';
 }
-$('wipe').onclick = () => { if (confirm('¿Borrar la wallet de la pantalla? Asegurate de haber guardado el respaldo y las 24 palabras.')) { wipe(); scrollTo({ top: 0, behavior: 'smooth' }); } };
+$('wipe').onclick = () => { if (confirm('¿Borrar la wallet de la pantalla? Asegurate de haber guardado la bóveda .json y la llave 2FA.')) { wipe(); scrollTo({ top: 0, behavior: 'smooth' }); } };
 let lastActive = Date.now();
 ['pointerdown', 'keydown', 'scroll'].forEach(ev => addEventListener(ev, () => lastActive = Date.now(), { passive: true }));
 setInterval(() => { if (S.addrs && Date.now() - lastActive > 10 * 60 * 1000) { wipe(true); $('wipeMsg').textContent = 'Se borró todo por 10 minutos de inactividad.'; } }, 15000);
@@ -3980,10 +3980,11 @@ $('genPw').onclick = () => {
 
 $('llDl').onclick = () => {
   if (!S.llave) return; const fp = S.llave.slice(-8);
-  const t = 'HTF WALLET - LLAVE DE FIRMA (2FA)\r\n==================================\r\n\r\n' + S.llave + '\r\n\r\nPara firmar o enviar hacen falta: tu boveda .json + tu contrasena de ENVIO + esta llave.\r\nGuardala SEPARADA de la boveda (otro pendrive o en papel). No la mandes por chat ni la subas a la nube.\r\nSi la perdes: recuperas todo con las 24 palabras y creas una boveda nueva.\r\n';
+  const t = 'HTF WALLET - LLAVE DE FIRMA (2FA)\r\n==================================\r\n\r\n' + S.llave + '\r\n\r\nPara firmar o enviar hacen falta: tu boveda .json + tu contrasena de ENVIO + esta llave.\r\nGuardala SEPARADA de la boveda (otro pendrive o en papel). No la mandes por chat ni la subas a la nube.\r\nSi la perdes NO se puede enviar y no hay forma de recuperarla: guardala en DOS lugares, aparte de la boveda.\r\n';
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain' })); a.download = 'htf-llave-firma-' + fp + '.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  S.llSaved = true; redraw();
 };
-$('llCopy').onclick = () => { $('llShow').textContent = '(oculta)'; $('llBox').classList.add('done'); };
+$('llCopy').onclick = () => { $('llShow').textContent = '(oculta)'; $('llBox').classList.add('done'); S.llSaved = true; redraw(); };
 $('genPwA').onclick = () => {
   const cs = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789', out = [];
   while (out.length < 16) { const v = rand(1)[0]; if (v < 216) out.push(cs[v % 54]); }

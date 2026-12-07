@@ -48,10 +48,8 @@ function ref(mn, pp, i) {
   r.sol = bs58.encode(getPublicKey(ed(`m/44'/501'/${i}'/0'`), false));
   r.ton = WalletContractV4.create({ workchain: 0, publicKey: Buffer.from(getPublicKey(ed(`m/44'/607'/${i}'`), false)) }).address.toString({ bounceable: false, urlSafe: true });
   r.near = H(getPublicKey(ed(`m/44'/397'/${i}'`), false));
-  if (i === 0) {
-    const pub = secp256k1.getPublicKey(k(`m/44'/133'/0'/0/0`), true); r.zec = b58c(new Uint8Array([0x1c, 0xb8, ...ripemd160(sha256(pub))]));
-    r.xmr = refXmr(seed);
-  }
+  { const pub = secp256k1.getPublicKey(k(`m/44'/133'/0'/0/${i}`), true); r.zec = b58c(new Uint8Array([0x1c, 0xb8, ...ripemd160(sha256(pub))])); }
+  if (i === 0) r.xmr = refXmr(seed);
   return r;
 }
 

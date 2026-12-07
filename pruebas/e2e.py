@@ -31,10 +31,7 @@ async def main():
         # ---------- 1. Generador: crear + cifrar ----------
         await pg.goto(APP + 'htf-wallet-multired.html#app-offline'); await pg.wait_for_function("!document.getElementById('gen').disabled", timeout=30000)
         await pg.select_option('#acN', '2'); await pg.click('#gen'); await pg.wait_for_selector('#custom:not(.hidden)')
-        words = await pg.evaluate("entropyToMnemonic(S.entropy).split(' ')"); idx = await pg.evaluate("S.quizIdx")
         await pg.evaluate("document.getElementById('encWrap').open = true")
-        for i, n in enumerate(idx): await pg.fill(f'#q{i}', words[n])
-        await pg.click('#qBtn')
         await pg.fill('#pwA', 'App-Pass-2026'); await pg.fill('#pwA2', 'App-Pass-2026')
         await pg.click('#genPw'); sendpw = await pg.input_value('#pw'); await pg.click('#encBtn')
         await pg.wait_for_function("document.getElementById('encStatus').className.includes('ok') || document.getElementById('encStatus').className.includes('err')", timeout=60000)

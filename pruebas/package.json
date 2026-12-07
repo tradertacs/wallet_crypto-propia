@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Compara el núcleo cripto de HTF Wallet con librerías de referencia independientes",
   "scripts": {
-    "test": "node derive.test.mjs && node derive.test.mjs ../fuente/cartera.js '// ================= HTF Cartera: configuración =================' && node sign.test.mjs && node vault.test.mjs && node xmr.test.mjs && node harden.test.mjs && node monero.test.mjs"
+    "test": "node derive.test.mjs && node derive.test.mjs ../fuente/cartera.js '// ================= HTF Cartera: configuración =================' && node sign.test.mjs && node vault.test.mjs && node xmr.test.mjs && node harden.test.mjs && node monero.test.mjs && node zcash.test.mjs"
   },
   "dependencies": {
     "@aptos-labs/ts-sdk": "*", "@mysten/sui": "*", "@noble/curves": "^2", "@noble/hashes": "^2", "@scure/bip32": "*", "@scure/bip39": "*",

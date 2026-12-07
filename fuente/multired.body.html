@@ -30,20 +30,18 @@
   <div class="step"><b>1</b>Crear la wallet</div>
   <label class="l" for="acN">¿Cuántas cuentas (wallets) querés por red? · 1 a 10</label>
   <select id="acN"><option value="1">1 cuenta</option><option value="2">2 cuentas</option><option value="3">3 cuentas</option><option value="4">4 cuentas</option><option value="5">5 cuentas</option><option value="6">6 cuentas</option><option value="7">7 cuentas</option><option value="8">8 cuentas</option><option value="9">9 cuentas</option><option value="10">10 cuentas</option></select>
-  <div class="mini" style="margin:4px 0 8px">Todas salen de la MISMA frase de 24 palabras: BNB/BSC y Ethereum y demás EVM, USDT/USDC, TRON, Bitcoin, Litecoin, XRP, Stellar, Solana, NEAR, TON (Gram), Sui y Aptos. Cada cuenta tiene su dirección y su clave propias.</div>
-  <button class="primary" id="gen" disabled>Generar wallet nueva (24 palabras)</button>
+  <div class="mini" style="margin:4px 0 8px">Todas quedan dentro de UNA sola bóveda cifrada (.json): BNB/BSC y Ethereum y demás EVM, USDT/USDC, TRON, Bitcoin, Litecoin, XRP, Stellar, Solana, NEAR, TON (Gram), Sui y Aptos. Cada cuenta tiene su dirección y su clave propias.</div>
+  <button class="primary" id="gen" disabled>Generar wallet nueva</button>
   <details style="margin-top:10px">
     <summary>Seguridad extra (opcional)</summary>
-    <label class="l" for="pp">Frase extra · “palabra 25” (BIP39)</label>
-    <input type="password" id="pp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vacío = sin frase extra">
-    <div class="mini" style="margin-top:4px">Con frase extra, las 24 palabras SOLAS no abren la wallet: quien robe el papel no puede nada. Pero si perdés la frase extra, perdés los fondos. No se guarda en ningún archivo.</div>
+    <input type="hidden" id="pp" value="">
     <label class="l" for="entIn">Entropía propia · tirá un dado 30 veces o teclea al azar</label>
     <input type="text" id="entIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="se MEZCLA con el generador del sistema, nunca lo reemplaza">
   </details>
   <details style="margin-top:10px">
     <summary>Ya tengo una wallet: restaurar o importar</summary>
-    <div class="seg" id="rmode" style="margin-top:8px"><button data-v="words">Frase 12/24</button><button data-v="vault">Respaldo cifrado</button><button data-v="hex">Clave hex (EVM/TRON)</button></div>
-    <div id="r_words">
+    <div class="seg" id="rmode" style="margin-top:8px"><button data-v="vault">Bóveda .json</button><button data-v="hex">Clave hex (EVM/TRON)</button></div>
+    <div id="r_words" class="hidden">
       <label class="l" for="mnIn">Frase de recuperación (12 o 24 palabras)</label>
       <input type="password" id="mnIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="palabra1 palabra2 …">
       <label class="l" for="ppR">Frase extra (palabra 25) — solo si la usaste</label>
@@ -122,7 +120,7 @@
       <div class="status" id="encStatus"></div>
       <div class="llbox hidden" id="llBox">
         <b>🔑 Tu LLAVE DE FIRMA (2FA)</b>
-        <div class="mini">Para firmar o enviar vas a necesitar <b>la contraseña de ENVÍO + esta llave</b>. Si alguien roba tu bóveda y tu contraseña, sin la llave no puede mover nada. Guardala <b>separada</b> de la bóveda (otro pendrive o en papel). Si la perdés, recuperás todo con las 24 palabras.</div>
+        <div class="mini">Para firmar o enviar vas a necesitar <b>la contraseña de ENVÍO + esta llave</b>. Si alguien roba tu bóveda y tu contraseña, sin la llave no puede mover nada. Guardala <b>separada</b> de la bóveda y en <b>dos lugares</b> (otro pendrive y en papel). <b>Sin la llave no se puede enviar</b>: no hay otra forma de recuperarla.</div>
         <code id="llShow"></code>
         <div class="row" style="margin-top:7px"><button id="llDl" type="button">Descargar llave (.txt)</button><button id="llCopy" type="button">Ya la anoté / guardé</button></div>
       </div>
@@ -132,33 +130,26 @@
 
   <div class="card" id="dl">
     <div class="step"><b>4</b>Guardar todo</div>
-    <div class="sub hidden" id="quiz">
-      <label class="l">Comprobá que anotaste bien la frase: escribí las palabras pedidas</label>
-      <div class="opts" style="grid-template-columns:repeat(3,1fr)">
-        <div><label class="l" for="q0">Palabra #<b id="q0n"></b></label><input type="text" id="q0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
-        <div><label class="l" for="q1">Palabra #<b id="q1n"></b></label><input type="text" id="q1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
-        <div><label class="l" for="q2">Palabra #<b id="q2n"></b></label><input type="text" id="q2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
-      </div>
-      <div class="row" style="margin-top:7px"><button id="qBtn">Comprobar mi papel</button></div>
-      <div class="status" id="qOut"></div>
-    </div>
+    <div class="hidden" id="quiz"><span id="q0n"></span><span id="q1n"></span><span id="q2n"></span><input type="hidden" id="q0"><input type="hidden" id="q1"><input type="hidden" id="q2"><button id="qBtn" type="button"></button><div id="qOut"></div></div>
+    <div class="hint">Tu respaldo es la <b>bóveda .json</b> + la <b>contraseña de ENVÍO</b> + la <b>llave 2FA</b>. Las tres hacen falta para mover fondos y <b>no hay frase de palabras</b>: si perdés una, se pierden los fondos. Guardá la bóveda en <b>dos lugares</b> y la llave aparte, también en dos.</div>
     <label class="l" for="saveScope">Qué guardar</label><select id="saveScope"><option value="all">Todas las cuentas</option><option value="one">Solo la cuenta que estoy viendo</option></select>
     <div class="row" style="margin-top:8px">
       <button id="saveDir" class="primary" style="flex:1 1 100%">Guardar todo en el pendrive (carpeta)</button>
       <button id="saveZip">Descargar todo en un ZIP</button>
     </div>
-    <div class="status" id="saveOut">Se guardan: bóveda cifrada, tarjetas para compartir y respaldos cifrados de las 18 redes, y la lista de direcciones. Las 24 palabras NO se guardan en archivos.</div>
+    <div class="status" id="saveOut">Se guardan: bóveda cifrada (.json), tarjetas para compartir y respaldos cifrados de las 18 redes, y la lista de direcciones. La llave 2FA NO va en esta carpeta: guardala aparte.</div>
     <div class="row" style="margin-top:8px"><button id="dlShare">PNG compartir (esta red)</button><button id="dlBackup">PNG respaldo (esta red)</button></div>
     <details style="margin-top:10px">
-      <summary>Ver frase y claves en pantalla (solo para anotar)</summary>
-      <div class="row" style="margin-top:8px"><button id="revWords">Ver las 24 palabras</button><button id="revKey">Ver clave de esta red</button></div>
+      <summary>Ver la clave de una red en pantalla (para importarla en otra app)</summary>
+      <div class="row" style="margin-top:8px"><button id="revWords" class="hidden" type="button"></button><button id="revKey">Ver clave de esta red</button></div>
       <div class="words hidden" id="wordsBox"></div>
       <div class="keybox hidden" id="keyBox"></div>
-      <div class="mini" style="margin-top:6px">Se ocultan solas a los 40 s. Anotá las palabras a mano en papel; no las fotografíes ni las copies.</div>
+      <div class="mini" style="margin-top:6px">Se oculta sola a los 40 s. No la fotografíes ni la copies.</div>
     </details>
     <ul class="check">
-      <li>Anoté las 24 palabras en papel y las guardé aparte del pendrive.</li>
-      <li>Guardé la contraseña en un lugar distinto al respaldo.</li>
+      <li>Guardé la bóveda .json en DOS lugares (pendrive + otro).</li>
+      <li>Guardé la llave 2FA aparte de la bóveda, también en dos lugares.</li>
+      <li>Anoté las dos contraseñas en papel, lejos del pendrive.</li>
       <li>Probé con un monto chico antes de recibir pagos grandes.</li>
     </ul>
     <div class="row" style="margin-top:9px"><button class="danger" id="wipe">Borrar todo de la pantalla</button></div>

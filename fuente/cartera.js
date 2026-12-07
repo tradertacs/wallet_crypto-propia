@@ -2681,14 +2681,14 @@ function evmFromPriv(pk) {
   const Q = pmul(b2n(pk)), pub = new Uint8Array(64); pub.set(big2bytes(Q[0]), 0); pub.set(big2bytes(Q[1]), 32);
   return checksum(hex(keccak256(pub).slice(12)));
 }
-// Cuentas 1–10 de la misma frase (la cuenta 1 = índice 0 = la de siempre). Zcash: solo la cuenta 1. Monero: cuenta N = subdirección estándar (N-1, 0).
+// Cuentas 1–10 de la misma frase (la cuenta 1 = índice 0 = la de siempre). Zcash: cuenta N = m/44'/133'/0'/0/(N-1) (la cuenta 1 es la de siempre). Monero: cuenta N = subdirección estándar (N-1, 0).
 const MAXACC = 10;
 function pathAt(fam, i) {
   if (!(i >= 0 && i < MAXACC)) throw new Error('Cuenta fuera de rango');
   if (fam === 'evm') return "m/44'/60'/0'/0/" + i; if (fam === 'tron') return "m/44'/195'/0'/0/" + i; if (fam === 'btc') return "m/84'/0'/0'/0/" + i;
   if (fam === 'sol') return "m/44'/501'/" + i + "'/0'"; if (fam === 'ton') return "m/44'/607'/" + i + "'"; if (fam === 'near') return "m/44'/397'/" + i + "'";
   if (fam === 'sui') return "m/44'/784'/" + i + "'/0'/0'"; if (fam === 'apt') return "m/44'/637'/" + i + "'/0'/0'";
-  if (fam === 'ltc') return "m/84'/2'/0'/0/" + i; if (fam === 'xrp') return "m/44'/144'/0'/0/" + i; if (fam === 'xlm') return "m/44'/148'/" + i + "'";
+  if (fam === 'ltc') return "m/84'/2'/0'/0/" + i; if (fam === 'zec') return "m/44'/133'/0'/0/" + i; if (fam === 'xrp') return "m/44'/144'/0'/0/" + i; if (fam === 'xlm') return "m/44'/148'/" + i + "'";
   if (i !== 0) throw new Error('Esta red solo tiene la cuenta 1'); return PATHS[fam];
 }
 function privAt(seed, fam, i) { return (fam === 'sol' || fam === 'ton' || fam === 'near' || fam === 'xlm' || fam === 'sui' || fam === 'apt') ? slip10Ed(seed, pathAt(fam, i)) : bip32Path(seed, pathAt(fam, i)); }
@@ -2707,7 +2707,7 @@ function addressesFromSeed(seed, i = 0) {
   const xl = slip10Ed(seed, pathAt('xlm', i)); a.xlm = xlmAddress(ed25519Pub(xl)); zero(xl);
   const su = slip10Ed(seed, pathAt('sui', i)); a.sui = suiAddress(ed25519Pub(su)); zero(su);
   const ap = slip10Ed(seed, pathAt('apt', i)); a.apt = aptAddress(ed25519Pub(ap)); zero(ap);
-  if (i === 0) { const z = bip32Path(seed, PATHS.zec); a.zec = zecAddress(z); zero(z); }
+  const z = bip32Path(seed, pathAt('zec', i)); a.zec = zecAddress(z); zero(z);
   const s = slip10Ed(seed, pathAt('sol', i)); a.sol = b58(ed25519Pub(s)); zero(s);
   const tn = slip10Ed(seed, pathAt('ton', i)); a.ton = tonAddress(ed25519Pub(tn)); zero(tn);
   const nr = slip10Ed(seed, pathAt('near', i)); a.near = hex(ed25519Pub(nr)); zero(nr);
@@ -2722,7 +2722,7 @@ function keysFromSeed(seed, net, i = 0) { // formato nativo de cada red, listo p
   if (net === 'ltc') { const k = bip32Path(seed, pathAt('ltc', i)); const o = [['Clave WIF (SegWit: en Electrum-LTC, anteponer p2wpkh:)', ltcWif(k)]]; zero(k); return o; }
   if (net === 'xrp') { const k = bip32Path(seed, pathAt('xrp', i)); const o = [['Clave privada (hex; en xrpl.js se usa «00» + esta clave)', hex(k)]]; zero(k); return o; }
   if (net === 'xlm') { const k = slip10Ed(seed, pathAt('xlm', i)), o = [['Clave secreta (S…, formato Stellar)', xlmSecret(k)], ['Semilla (hex, 32 bytes)', hex(k)]]; zero(k); return o; }
-  if (net === 'zec') { const k = bip32Path(seed, PATHS.zec); const o = [['Clave WIF (transparente)', wif(k)]]; zero(k); return o; }
+  if (net === 'zec') { const k = bip32Path(seed, pathAt('zec', i)); const o = [['Clave WIF (transparente · en Zashi/YWallet: importar clave privada)', wif(k)]]; zero(k); return o; }
   if (net === 'sol') {
     const k = slip10Ed(seed, pathAt('sol', i)), pub = ed25519Pub(k), o = [['Clave privada (base58, formato Phantom/Solflare)', b58(cat(k, pub))], ['Semilla (hex, 32 bytes)', hex(k)]]; zero(k); return o;
   }
@@ -3343,8 +3343,11 @@ async function balApt() {
   return { native, tokens };
 }
 async function balZec() {
-  const a = addr('zec'), r = await jf(API.zec + '/dashboards/address/' + a), d = r && r.data && (r.data[a] || Object.values(r.data)[0]);
-  if (!d || !d.address) throw new Error('Respuesta inválida del explorador de Zcash');
+  const a = addr('zec'); let r;
+  try { r = await jf(API.zec + '/dashboards/address/' + a); }
+  catch (e) { if (/HTTP (402|429|430|435)/.test(e.message)) throw new Error('Blockchair (explorador de Zcash) limitó las consultas gratuitas. Probá en unos minutos o mirá el saldo con «Explorador».'); throw e; }
+  const d = r && r.data && r.data[a];
+  if (!d || !d.address || !Number.isFinite(Number(d.address.balance))) throw new Error('Respuesta inválida del explorador de Zcash');
   return { native: BigInt(Math.round(Number(d.address.balance || 0))), tokens: {} };
 }
 async function loadBal(id) {
@@ -3383,10 +3386,10 @@ function buildCards() {
   for (const [id, C] of Object.entries(NET)) {
     if (!shown(id)) continue;
     const a = addr(id), d = document.createElement('div'); d.className = 'ncard'; d.dataset.card = id; d.style.setProperty('--nc', C.c);
-    d.innerHTML = '<div class="nh">' + lgImg(id) + '<b>' + esc(C.label) + '</b><span class="tag">' + C.short + '</span></div><div class="bals"></div>' +
-      '<div class="ad" title="' + esc(a) + '">' + esc(a.length > 30 ? a.slice(0, 12) + '…' + a.slice(-8) : a) + '</div>' +
-      '<div class="row"><button data-a="recv">Recibir</button><button data-a="send"' + (S.watch ? ' disabled title="Modo solo ver"' : '') + '>Enviar</button><button data-a="copy">Copiar</button>' + (C.exa ? '<button data-copy="' + esc(C.exa + a) + '" title="Copia el enlace del explorador para pegarlo en tu navegador">Explorador</button>' : '') + '</div>';
-    if (id === 'xmr') { const bx = document.createElement('button'); bx.textContent = 'Solo-vista (Feather)'; bx.style.flex = '1 1 100%'; bx.onclick = openXmrView; if (S.watch || !S.src) bx.disabled = true; d.querySelector('.row').appendChild(bx); }
+    d.innerHTML = '<div class="nh">' + lgImg(id) + '<div class="nn"><b>' + esc(C.label) + '</b><span class="tag">' + C.short + '</span></div></div>' +
+      '<div class="nb"><div class="bals"></div><div class="ad" title="' + esc(a) + '">' + esc(a.length > 66 ? a.slice(0, 26) + '…' + a.slice(-20) : a) + '</div></div>' +
+      '<div class="row"><button data-a="recv">Recibir</button><button data-a="send"' + (S.watch ? ' disabled title="Modo solo ver"' : '') + '>Enviar</button><button data-a="copy">Copiar</button>' + (C.exa ? '<button data-copy="' + esc(C.exa + a) + '" title="Copia el enlace del explorador para pegarlo en tu navegador">Explorador ↗</button>' : '') + '</div>';
+    if (id === 'xmr') { const bx = document.createElement('button'); bx.textContent = 'Solo-vista (Feather)'; bx.style.gridColumn = '1 / -1'; bx.onclick = openXmrView; if (S.watch || !S.src) bx.disabled = true; d.querySelector('.row').appendChild(bx); }
     d.querySelector('[data-a=recv]').onclick = () => openRecv(id);
     d.querySelector('[data-a=send]').onclick = () => openSend(id);
     d.querySelector('[data-a=copy]').onclick = async e => { try { await navigator.clipboard.writeText(a); e.target.textContent = 'Copiada ✓'; } catch { e.target.textContent = 'No se pudo'; } setTimeout(() => e.target.textContent = 'Copiar', 1400); };
@@ -3940,9 +3943,9 @@ function openXmrView() {
       const dv = q('#xD').value.trim(); need(/^\d{4}-\d{2}-\d{2}$/.test(dv) && !isNaN(new Date(dv + 'T00:00:00Z')), 'Escribí la fecha en que creaste la wallet (AAAA-MM-DD). Si no la sabés, poné una fecha anterior: escanea un poco más, pero no se pierde nada.');
       K = await sf.collect(); need(K.seed, 'Esta bóveda no tiene Monero (es una clave suelta EVM/TRON).');
       const v = xmrViewOnly(K.seed, dv + 'T00:00:00Z'); wipeK(K); K = null; sf.clear(); q('.vs').textContent = '';
-      need(v.accounts.every((a, i) => !S.all[i] || !S.all[i].xmr || S.all[i].xmr === a), 'Las direcciones Monero de la cartera no coinciden con tu frase. No uses esta bóveda.');
+      need(v.accounts.every((a, i) => !S.all[i] || !S.all[i].xmr || S.all[i].xmr === a), 'Las direcciones Monero de la cartera no coinciden con tu bóveda. No la uses.');
       const txt = 'HTF WALLET - MONERO SOLO-VISTA (Feather)\r\n=======================================\r\nEsta ficha VE el saldo pero NO puede mover fondos. Igual es privada: quien la tenga ve tus movimientos.\r\n\r\nDireccion principal:\r\n' + v.address + '\r\n\r\nClave de vista privada:\r\n' + v.view + '\r\n\r\nAltura de restauracion: ' + v.height + '   (wallet creada ' + dv + ')\r\n\r\nCuentas (subdirecciones):\r\n' + v.accounts.map((a, i) => 'Cuenta ' + (i + 1) + ': ' + a).join('\r\n') + '\r\n\r\nEn Feather: Crear billetera > Restaurar desde claves (o "View-only") > pega la direccion principal y la clave de vista,\r\ndeja vacia la clave de gasto, escribi la altura de restauracion y conecta a un nodo.\r\nLas cuentas 2 a 10 aparecen solas cuando reciben fondos (Feather > Cuentas).\r\nOjo: solo-vista ve todo lo que ENTRA; lo que SALE se ve exacto en la billetera completa (frase de 25 palabras).\r\n';
-      o.className = 'status vo ok'; o.textContent = '✓ Ficha lista. Las 10 cuentas coinciden con tu frase.';
+      o.className = 'status vo ok'; o.textContent = '✓ Ficha lista. Las 10 cuentas coinciden con tu bóveda.';
       q('.vr').innerHTML = kvRows([['Dirección principal', v.address.slice(0, 10) + '…' + v.address.slice(-8)], ['Altura de restauración', String(v.height)], ['Cuentas', '10 (subdirecciones)']]) +
         '<details class="paste"><summary>Ver la ficha completa</summary><textarea readonly class="out" rows="9">' + esc(txt) + '</textarea></details><div class="row"><button class="vdl">Descargar ficha (.txt)</button></div>' +
         '<div class="hint">En Feather: <b>Restaurar desde claves</b> → dirección principal + clave de vista, <b>sin clave de gasto</b>, y la altura de restauración. Guardá la ficha fuera de la nube: no mueve fondos, pero muestra tus movimientos.</div>';
