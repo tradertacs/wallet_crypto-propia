@@ -66,6 +66,8 @@ Tocá **Cifrar respaldo** y después **Guardar todo en el pendrive** (o el ZIP).
 - la **llave 2FA** en **otro lugar**, separada de la bóveda;
 - las **dos contraseñas** en papel, lejos del pendrive.
 
+**Paper wallet (opcional, apagado por defecto).** La tarjeta normal solo muestra la dirección para cobrar. Si querés un respaldo en papel, activá *Paper wallet* en el paso 3: se agrega el respaldo a la tarjeta (cifrado por defecto) y aparece el botón para descargarlo. Si no lo activás, no se genera ninguna imagen de respaldo.
+
 ![Llave 2FA y respaldo](docs/02b-llave-2fa.png)
 
 > **Importante: no hay frase de palabras.** Para mover fondos hacen falta las **tres cosas**: bóveda `.json` + contraseña de ENVÍO + llave 2FA. Si perdés una, los fondos no se pueden recuperar. Por eso el generador **no te deja guardar** hasta que descargues o anotes la llave. Hacé copias.
@@ -96,7 +98,7 @@ Tocá **Enviar**, elegí el activo, pegá el destino y el monto, y tocá **Revis
 **Montos grandes:** firmá sin conexión (ver la sección siguiente).
 
 ### Firmar sin conexión (montos grandes)
-La clave **nunca toca una PC con internet**. Solo viajan archivos por pendrive:
+La clave **nunca toca una PC con internet**. Entre las dos PC viajan solo la solicitud y la firmada, **por QR (sin cables)** o por pendrive:
 
 1. **PC con internet → solicitud.** En *Enviar* elegí **"Después, en un dispositivo SIN conexión"**, revisá y tocá **Guardar solicitud**. Se descarga `solicitud-….json`. Esta PC **no te pide** la contraseña de ENVÍO ni la llave.
 
@@ -114,6 +116,26 @@ La clave **nunca toca una PC con internet**. Solo viajan archivos por pendrive:
 
 Funciona en las redes EVM (BSC, Ethereum, Arbitrum, Base, Optimism, Polygon), TRON, Bitcoin, Litecoin y NEAR. Solana se firma solo en el momento, porque la transacción vence en ~1 minuto.
 
+#### Por QR, sin cables ni pendrive (la idea "firmador frío")
+Usá una **PC o laptop vieja que nunca se conecte a internet** (con cámara) como firmador. Así **no pasa ningún archivo ni pendrive** entre las dos PC: solo luz de una pantalla a una cámara. Es el mismo principio de las billeteras de hardware que firman por QR.
+
+1. En la PC con internet, después de *Guardar solicitud*, tocá **📱 Mostrar la solicitud como QR**. Si no entra en uno, aparece como **QR animado** (varios cuadros que se repiten solos).
+2. En la PC sin internet: *Firmar sin conexión* → **📷 Escanear QR de la solicitud** (pide permiso para la cámara). Cuando termina de leer, muestra el **código de control**: tiene que ser **igual** al de la otra pantalla.
+3. Verificás, firmás con bóveda + contraseña de ENVÍO + llave 2FA y tocás **📱 Mostrar la firmada como QR**.
+4. En la PC con internet: *Transmitir firmada* → **📷 Escanear QR de la firmada**. La cartera avisa si la firmada **corresponde a la solicitud que creaste en esta sesión**.
+
+![Solicitud como QR](docs/15-qr-solicitud.png)
+
+![Firmada como QR](docs/16-qr-firmada.png)
+
+**Por qué es seguro:**
+- **Lo que viaja no es secreto.** El QR lleva la solicitud y la firmada, nunca la bóveda, la contraseña ni la llave.
+- **Lo que se firma se revisa en la PC sin internet.** El firmador muestra destino y monto leídos de los datos, y pide los últimos 4 caracteres del destino.
+- **El código de control detecta QR dañados o mezclados.** Cada cuadro lleva una huella SHA-256; si los datos no coinciden con ella, se descartan.
+- **Límites estrictos en lo que entra por QR.** Máximo 120 cuadros y 120 KB; los datos comprimidos se frenan antes de llenar la memoria ("bomba de compresión"). Las solicitudes y firmadas también se validan campo por campo.
+- **La firmada se controla antes de transmitir.** Si alguien cambia el destino, el monto o la red, no se transmite.
+- **La cámara solo se enciende cuando tocás "Escanear"** y se apaga al terminar o al cerrar la ventana. El micrófono sigue bloqueado.
+
 ### Monero: ver el saldo exacto y enviar
 Monero oculta los saldos: con la dirección sola nadie (ni la cartera) puede verlos. Para eso está **Feather Wallet** en modo **solo-vista**:
 
@@ -129,9 +151,13 @@ Monero oculta los saldos: con la dirección sola nadie (ni la cartera) puede ver
 - **La ficha no mueve fondos, pero es privada:** quien la tenga ve tus movimientos. No la subas a la nube.
 
 ### 7 · Modo privado y cierre
-El **ojo** de arriba oculta saldos y direcciones para compartir pantalla o grabar. **Cerrar sesión** borra todo de la memoria.
+- **Tapar y destapar.** El **ojo** de arriba **tapa todas las wallets**: saldo y dirección quedan ocultos de verdad (no es un desenfoque), ideal para compartir pantalla o grabar. Tocá *"Tapada · tocá para destapar"* para ver **una** wallet: se vuelve a tapar sola a los 30 segundos. La preferencia se recuerda.
+- **Ocultar redes que no usás.** La **✕** de cada red la saca de la lista. Arriba aparece *"Redes ocultas (N)"* para volver a mostrarlas; los fondos no se tocan. Si la red tiene saldo, te pide confirmación.
+- **Cerrar sesión** borra todo de la memoria.
 
-![Modo privado](docs/07-modo-privado.png)
+![Wallets tapadas](docs/13-tapadas.png)
+
+![Redes ocultas](docs/14-redes-ocultas.png)
 
 ---
 
@@ -149,7 +175,22 @@ El **ojo** de arriba oculta saldos y direcciones para compartir pantalla o graba
 - **Conexiones:** política de seguridad (CSP) con huella del código y lista cerrada de servidores. El generador no tiene ninguna conexión.
 - **Bóveda:** AES-256-GCM + scrypt (N = 262 144). Para enviar hacen falta la contraseña de ENVÍO **y** la llave 2FA. Rechaza archivos manipulados.
 - **Envíos:** anti-virus de portapapeles, anti-envenenamiento de direcciones, topes de comisión y verificación de que lo firmado es exactamente lo pedido.
-- **Sesión:** freno a intentos de contraseña, auto-bloqueo a los 5 minutos, borrado al cerrar la ventana y modo privado.
+- **Sesión:** freno a intentos de contraseña, auto-bloqueo a los 5 minutos, borrado al cerrar la ventana, y wallets tapadas o redes ocultas.
+- **Paper wallet:** apagado por defecto.
+
+### Prueba de hackeo (23 de 23 ataques bloqueados)
+`pruebas/pentest.py` ataca la wallet como lo haría alguien con mala intención:
+
+| Ataque | Resultado |
+|---|---|
+| Código inyectado (XSS) en solicitudes, firmadas, bóvedas, direcciones y almacenamiento del navegador | Bloqueado: todo se escapa, aun sin la política de seguridad |
+| Firmada alterada: otro destino, otro monto, otra red, firma corrupta o tipo falso | Bloqueado: no se transmite |
+| Solicitud maliciosa: red que no coincide, `__proto__`, archivo gigante o sin datos | Bloqueado |
+| QR maliciosos: tipo cambiado, 999 cuadros, código inyectado, datos cambiados | Bloqueado |
+| Bomba de compresión: 20 MB comprimidos en 98 cuadros de QR | Cortada en 12–27 ms |
+| Fuerza bruta de contraseña | Bloqueada: espera creciente después de 3 errores |
+| Bóveda manipulada y almacenamiento envenenado | Bloqueado, sin errores |
+| Política de seguridad real (CSP) | El generador no puede conectarse a nada; la cartera solo a su lista fija; la firma por QR también se probó con la política activa |
 
 ### Pruebas (versión actual)
 | Prueba | Resultado |
@@ -157,6 +198,8 @@ El **ojo** de arriba oculta saldos y direcciones para compartir pantalla o graba
 | Direcciones: 18 redes × 10 cuentas × 6 semillas, contra librerías de referencia (ethers, bitcoinjs, noble, Stellar, Ripple, TON, Sui, Aptos) | 726 / 726 en el generador y 726 / 726 en la cartera |
 | Zcash transparente: prefijo comprobado con direcciones t1 reales, 10 cuentas contra derivación independiente y clave WIF | 204 / 204 |
 | Firma sin conexión con archivos reales: bóveda .json → solicitud → firma en PC sin red → transmitir; transacciones BSC y BTC verificadas con ethers y bitcoinjs | OK |
+| Firma por QR con cámara simulada (video con los cuadros reales de la otra pantalla), también con la política de seguridad real activa; transacción verificada con ethers | OK |
+| Tapar/destapar wallets y redes ocultas (incluida una lista manipulada) | OK |
 | Firmas: ECDSA RFC 6979, EVM EIP-155, BTC/LTC P2WPKH, TRON, Solana y NEAR | 1007 / 1007 |
 | Bóveda: contraseña errónea, llave ajena, archivo alterado, compatibilidad keystore v3 ↔ ethers | 16 / 16 |
 | Monero contra **monero-ts** (la librería oficial wallet2): clave de vista, frase de 25 palabras, dirección principal, las 10 cuentas (subdirecciones), ficha solo-vista, validador de direcciones y altura de restauración contra bloques reales | 680 / 680 |
@@ -181,6 +224,6 @@ Para correrlas: `cd pruebas && npm install && npm test`.
 ## Para desarrolladores
 - `HTF-Wallet/`: el paquete listo para usar.
 - `fuente/`: el código separado (JS, CSS y HTML). Después de editar, `python3 build.py` vuelve a armar las dos apps y actualiza la huella de la CSP y `huellas.txt`.
-- `pruebas/`: comparaciones con librerías de referencia (`npm test`) y la prueba de punta a punta en Chrome (`python3 e2e.py`).
+- `pruebas/`: comparaciones con librerías de referencia (`npm test`) y pruebas en Chrome. `e2e.py` hace el envío completo, `offline_e2e.py` la firma sin conexión con archivos, `qr_e2e.py` la firma por QR con cámara simulada (`REALCSP=1` para correrla con la política real), `cover_ui.py` prueba tapar y ocultar, `monero_ui.py` el modo solo-vista de Monero y `pentest.py` la prueba de hackeo.
 
 **Trader HTF · High Timeframe Trading** · creado por Jorge Alejandro

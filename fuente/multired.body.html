@@ -96,8 +96,11 @@
 
   <div class="card">
     <div class="step"><b>3</b>Proteger con contraseña propia</div>
-    <label class="switch"><input type="checkbox" id="showKey" checked> Incluir el panel del respaldo en la tarjeta</label>
-    <div class="seg" id="keyMode" style="margin-top:8px"><button data-v="enc">Cifrado (recomendado)</button><button data-v="vis">Clave visible</button></div>
+    <label class="switch"><input type="checkbox" id="showKey"> <span><b>Paper wallet</b> (opcional): agregar el respaldo a la tarjeta para imprimirla</span></label>
+    <div id="pwOpts" class="hidden">
+      <div class="mini" style="margin-top:6px">Apagado por defecto: la tarjeta normal solo muestra la dirección para cobrar. Activalo solo si querés un respaldo en papel.</div>
+      <div class="seg" id="keyMode" style="margin-top:8px"><button data-v="enc">Cifrado (recomendado)</button><button data-v="vis">Clave visible</button></div>
+    </div>
     <details class="sub encd" id="encWrap"><summary>🔒 Proteger la wallet · contraseñas + llave de firma (2FA)</summary>
     <div id="encBox">
       <div class="mini"><b>Dos contraseñas distintas.</b> La de la <b>APP</b> solo abre la cartera y muestra saldos y direcciones (no puede firmar nada). La de <b>ENVÍO</b> es la que protege tu frase y se pide cada vez que firmás o enviás.</div>
@@ -137,8 +140,8 @@
       <button id="saveDir" class="primary" style="flex:1 1 100%">Guardar todo en el pendrive (carpeta)</button>
       <button id="saveZip">Descargar todo en un ZIP</button>
     </div>
-    <div class="status" id="saveOut">Se guardan: bóveda cifrada (.json), tarjetas para compartir y respaldos cifrados de las 18 redes, y la lista de direcciones. La llave 2FA NO va en esta carpeta: guardala aparte.</div>
-    <div class="row" style="margin-top:8px"><button id="dlShare">PNG compartir (esta red)</button><button id="dlBackup">PNG respaldo (esta red)</button></div>
+    <div class="status" id="saveOut">Se guardan: bóveda cifrada (.json), tarjetas para cobrar de cada red y la lista de direcciones (y el paper wallet, solo si lo activaste). La llave 2FA NO va en esta carpeta: guardala aparte.</div>
+    <div class="row" style="margin-top:8px"><button id="dlShare">PNG compartir (esta red)</button><button id="dlBackup" class="hidden">PNG paper wallet (esta red)</button></div>
     <details style="margin-top:10px">
       <summary>Ver la clave de una red en pantalla (para importarla en otra app)</summary>
       <div class="row" style="margin-top:8px"><button id="revWords" class="hidden" type="button"></button><button id="revKey">Ver clave de esta red</button></div>

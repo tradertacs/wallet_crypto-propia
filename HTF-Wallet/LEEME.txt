@@ -11,7 +11,7 @@ PARA QUE SIRVE
   Guia con imagenes: COMO-USAR.png (en esta carpeta) y el README del repositorio.
 
 Contenido
-  COMO-USAR.png            infografia: pasos, una cuenta por fuente y usos diarios
+  COMO-USAR.png            infografia: pasos, una cuenta por fuente, usos diarios y firma por QR
   Iniciar-HTF-Wallet.bat   lanzador para Windows (doble clic)
   iniciar-htf-wallet.sh    lanzador para Linux / Mac
   MANUAL-DE-USO.html       manual completo (abrilo con doble clic; se puede imprimir)
@@ -57,6 +57,14 @@ Novedades de esta version (estilo Web 2.0 + blindaje)
   - Redes en LISTA (una debajo de la otra); las que tienen saldo suben solas arriba ("CON SALDO").
   - Zcash en las 10 cuentas (m/44'/133'/0'/0/N). Arreglado: "Ver clave de esta red" mostraba
     siempre la clave de la cuenta 1; ahora muestra la de la cuenta elegida.
+  - PAPER WALLET opcional y APAGADO por defecto (paso 3 del generador).
+  - FIRMA POR QR sin cables: la solicitud y la firmada viajan como QR animado de una pantalla
+    a la camara de la otra PC. Las dos muestran el mismo CODIGO DE CONTROL. La camara solo se
+    enciende al tocar "Escanear" (el lanzador la pasa de "bloqueada" a "preguntar"; el microfono
+    sigue bloqueado).
+  - TAPAR / DESTAPAR: el ojo de arriba tapa todas las wallets; un toque destapa una por 30 s.
+    La X de cada red la oculta de la lista ("Redes ocultas" para volver a mostrarlas).
+  - PRUEBA DE HACKEO: 23 de 23 ataques bloqueados (ver README).
 
 Telefonos
   El lanzador solo funciona en PC. En Android abri el .html con Chrome (modo avion para crear).

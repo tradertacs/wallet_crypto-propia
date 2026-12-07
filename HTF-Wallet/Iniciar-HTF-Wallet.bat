@@ -78,6 +78,8 @@ exit /b 0
 :prep
 if not exist "%~1\Default" mkdir "%~1\Default"
 if not exist "%~1\Default\Preferences" copy /y "%~dp0ajustes\Preferences" "%~1\Default\Preferences" >nul
+rem camara: de "bloqueada" a "preguntar" (para firmar por QR); el microfono sigue bloqueado
+powershell -NoProfile -Command "$p='%~1\Default\Preferences'; if (Test-Path -LiteralPath $p) { $t=[IO.File]::ReadAllText($p); $n=$t.Replace('\"media_stream_camera\":2','\"media_stream_camera\":3'); if ($n -ne $t) { [IO.File]::WriteAllText($p,$n) } }" >nul 2>&1
 exit /b 0
 
 :fileurl

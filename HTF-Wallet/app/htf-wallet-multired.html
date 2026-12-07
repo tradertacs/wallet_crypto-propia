@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ku/bzhhEQAXr3DWkxkqaCP98TV4rsysJa77CVbMJ09M='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nXPyZYyvhKwqcIRCX6t+XlXqaHXX89QINAIvRlzV4Qo='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#24272b">
@@ -220,8 +220,14 @@ canvas{width:100%;height:auto;display:block}
 .tn{color:var(--dim);font-size:11px}
 details.more{margin-top:3px}
 details.more summary{font-size:11.5px}
-body.priv .bal b{filter:blur(8px);user-select:none}
-body.priv .ad{filter:blur(4px)}
+.nb{position:relative}
+.cov{display:none}
+body.priv .ncard:not(.peek) .cov{display:flex;position:absolute;inset:0;z-index:2;align-items:center;justify-content:center;padding:10px;
+  background:repeating-linear-gradient(45deg,#eceff3 0 10px,#e2e6eb 10px 20px)}
+.covb{font-size:13px;padding:10px 18px}
+body.priv .ncard:not(.peek) .bals,body.priv .ncard:not(.peek) .ad{visibility:hidden}
+.nx{flex:none;width:24px;height:24px;padding:0!important;border-radius:50%!important;font-size:11px!important;line-height:1;color:#fff!important;border:1px solid rgba(0,0,0,.35)!important;background:rgba(0,0,0,.22)!important;text-shadow:none!important;box-shadow:none!important}
+.nx:hover{background:rgba(0,0,0,.45)!important}
 
 /* ---------- cartera: redes en LISTA (una debajo de la otra) ---------- */
 .grid{display:flex;flex-direction:column;gap:10px}
@@ -245,6 +251,13 @@ body.priv .ad{filter:blur(4px)}
   .ncard .row{grid-template-columns:repeat(4,1fr);border-left:0;border-top:1px solid #e1e5ea;border-radius:0 0 var(--r) var(--r);padding:10px 12px}
 }
 @media (max-width:460px){.ncard .row{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- QR sin cables ---------- */
+.qrx{margin-top:12px;text-align:center}
+.qrx canvas{width:min(100%,380px);height:auto;margin:0 auto;border-radius:10px;border:1px solid var(--line2);box-shadow:0 3px 10px rgba(0,0,0,.15);background:#fff}
+.qrx video{width:100%;max-height:320px;object-fit:cover;border-radius:10px;border:1px solid var(--line2);background:#111}
+.qrc{margin-top:8px;font:bold 12px var(--font);color:#5a4200}.qrc b{font:bold 16px var(--mono);letter-spacing:1px;color:#1a2129;background:#fffbea;border:1px solid #d3a838;border-radius:6px;padding:3px 8px;margin-left:4px}
+.qrx .row{justify-content:center}.qrx .row button{flex:0 1 auto}
 
 /* ---------- ventana modal (hoja brillante) ---------- */
 .modal{position:fixed;inset:0;background:rgba(20,24,30,.55);display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto;z-index:20;animation:fi .15s ease-out}
@@ -388,8 +401,11 @@ textarea.out{width:100%;font:11.5px var(--mono);margin-top:8px}
 
   <div class="card">
     <div class="step"><b>3</b>Proteger con contraseña propia</div>
-    <label class="switch"><input type="checkbox" id="showKey" checked> Incluir el panel del respaldo en la tarjeta</label>
-    <div class="seg" id="keyMode" style="margin-top:8px"><button data-v="enc">Cifrado (recomendado)</button><button data-v="vis">Clave visible</button></div>
+    <label class="switch"><input type="checkbox" id="showKey"> <span><b>Paper wallet</b> (opcional): agregar el respaldo a la tarjeta para imprimirla</span></label>
+    <div id="pwOpts" class="hidden">
+      <div class="mini" style="margin-top:6px">Apagado por defecto: la tarjeta normal solo muestra la dirección para cobrar. Activalo solo si querés un respaldo en papel.</div>
+      <div class="seg" id="keyMode" style="margin-top:8px"><button data-v="enc">Cifrado (recomendado)</button><button data-v="vis">Clave visible</button></div>
+    </div>
     <details class="sub encd" id="encWrap"><summary>🔒 Proteger la wallet · contraseñas + llave de firma (2FA)</summary>
     <div id="encBox">
       <div class="mini"><b>Dos contraseñas distintas.</b> La de la <b>APP</b> solo abre la cartera y muestra saldos y direcciones (no puede firmar nada). La de <b>ENVÍO</b> es la que protege tu frase y se pide cada vez que firmás o enviás.</div>
@@ -429,8 +445,8 @@ textarea.out{width:100%;font:11.5px var(--mono);margin-top:8px}
       <button id="saveDir" class="primary" style="flex:1 1 100%">Guardar todo en el pendrive (carpeta)</button>
       <button id="saveZip">Descargar todo en un ZIP</button>
     </div>
-    <div class="status" id="saveOut">Se guardan: bóveda cifrada (.json), tarjetas para compartir y respaldos cifrados de las 18 redes, y la lista de direcciones. La llave 2FA NO va en esta carpeta: guardala aparte.</div>
-    <div class="row" style="margin-top:8px"><button id="dlShare">PNG compartir (esta red)</button><button id="dlBackup">PNG respaldo (esta red)</button></div>
+    <div class="status" id="saveOut">Se guardan: bóveda cifrada (.json), tarjetas para cobrar de cada red y la lista de direcciones (y el paper wallet, solo si lo activaste). La llave 2FA NO va en esta carpeta: guardala aparte.</div>
+    <div class="row" style="margin-top:8px"><button id="dlShare">PNG compartir (esta red)</button><button id="dlBackup" class="hidden">PNG paper wallet (esta red)</button></div>
     <details style="margin-top:10px">
       <summary>Ver la clave de una red en pantalla (para importarla en otra app)</summary>
       <div class="row" style="margin-top:8px"><button id="revWords" class="hidden" type="button"></button><button id="revKey">Ver clave de esta red</button></div>
@@ -4048,9 +4064,9 @@ function redraw() {
   drawCard($('preview'), cardData(S.net, vis), opts(withKey));
   placeVeil();
   const needEnc = S.keyMode === 'enc' && !S.encJson;
+  $('pwOpts').classList.toggle('hidden', !withKey); $('dlBackup').classList.toggle('hidden', !withKey);
   $('dlBackup').disabled = needEnc;
-  $('dlBackup').textContent = S.keyMode === 'enc' ? (needEnc ? 'PNG respaldo (primero cifrá)' : 'PNG respaldo cifrado') : 'PNG respaldo (clave visible)';
-  $('encBox').classList.toggle('hidden', S.keyMode !== 'enc');
+  $('dlBackup').textContent = S.keyMode === 'enc' ? (needEnc ? 'PNG paper wallet (primero cifrá)' : 'PNG paper wallet cifrado') : 'PNG paper wallet (clave visible)';
   const blocked = S.fresh && S.llave && !S.llSaved;
   $('saveDir').disabled = $('saveZip').disabled = !S.encJson || blocked;
   if (S.encJson && blocked) { $('saveOut').className = 'status'; $('saveOut').textContent = 'Falta un paso: guardá tu LLAVE 2FA (botón “Descargar llave” o “Ya la anoté”). Sin la llave no se puede enviar y no hay otra forma de recuperarla.'; }
@@ -4073,7 +4089,7 @@ function segment(id, key) {
 }
 segment('layout', 'layout'); segment('keyMode', 'keyMode');
 $('tag').oninput = redraw;
-$('showKey').onchange = redraw;
+$('showKey').onchange = () => { if (!$('showKey').checked && S.keyMode !== 'enc') { S.keyMode = 'enc'; document.querySelectorAll('#keyMode button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === 'enc')); } redraw(); };
 $('veil').onclick = () => {
   S.revealed = true; placeVeil(); clearTimeout(S.veilTimer);
   S.veilTimer = setTimeout(() => { S.revealed = false; placeVeil(); }, 20000);
@@ -4280,7 +4296,7 @@ function downloadCard(withKey) {
   cv.toBlob(b => { download(`htf-${S.net}-${netAddr().slice(NETS[S.net].fam === 'evm' ? 2 : 0, 8)}-${suf}.png`, b); cv.width = cv.height = 0; }, 'image/png');
 }
 $('dlShare').onclick = () => downloadCard(false);
-$('dlBackup').onclick = () => downloadCard(true);
+$('dlBackup').onclick = () => { if ($('showKey').checked) downloadCard(true); };
 const vaultName = () => S.kind === 'seed' ? `htf-boveda-${(S.encJson ? JSON.parse(S.encJson).address : S.addrs.evm.slice(2)).slice(0, 8).toLowerCase()}-${today()}.json` : `UTC--${new Date().toISOString().replace(/:/g, '-')}--${S.addrs.evm.slice(2).toLowerCase()}.json`;
 $('dlks').onclick = () => S.encJson && download(vaultName(), new Blob([S.encJson], { type: 'application/json' }));
 
@@ -4309,7 +4325,7 @@ async function buildFiles(onProgress) {
         lines.push(`${T.label.padEnd(10)} ${netAddr(id)}`);
         if (EXPL[id]) lines.push(`           saldo: ${EXPL[id]}${netAddr(id)}`);
         files.push({ name: `${pre}tarjetas-compartir/${id}.png`, data: await pngBytes(id, false) });
-        if (!T.tok) files.push({ name: `${pre}respaldos-cifrados/${id}.png`, data: await pngBytes(id, true) });
+        if (!T.tok && $('showKey').checked) files.push({ name: `${pre}paper-wallet-cifrado/${id}.png`, data: await pngBytes(id, true) });
         await new Promise(r => setTimeout(r, 0));
       }
       lines.push('');

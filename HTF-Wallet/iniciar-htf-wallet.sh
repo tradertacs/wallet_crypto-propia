@@ -8,7 +8,9 @@ for c in google-chrome google-chrome-stable chromium chromium-browser microsoft-
 for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" "/Applications/Chromium.app/Contents/MacOS/Chromium"; do [ -z "$BR" ] && [ -x "$c" ] && BR="$c"; done
 [ -z "$BR" ] && { echo "No encontre Chrome, Edge, Brave ni Chromium."; exit 1; }
 verify() { if command -v sha256sum >/dev/null 2>&1; then sha256sum -c huellas.txt; else shasum -a 256 -c huellas.txt; fi; }
-prep() { mkdir -p "$1/Default"; [ -f "$1/Default/Preferences" ] || cp ajustes/Preferences "$1/Default/Preferences"; }
+prep() { mkdir -p "$1/Default"; [ -f "$1/Default/Preferences" ] || cp ajustes/Preferences "$1/Default/Preferences"
+  # camara: de "bloqueada" a "preguntar" (para firmar por QR); el microfono sigue bloqueado
+  grep -q '"media_stream_camera":2' "$1/Default/Preferences" 2>/dev/null && sed -i.bak 's/"media_stream_camera":2/"media_stream_camera":3/' "$1/Default/Preferences" && rm -f "$1/Default/Preferences.bak"; return 0; }
 echo; echo "  HTF WALLET"; echo "  [1] CREAR WALLET (sin conexion; red bloqueada)"; echo "  [2] FIRMAR SIN CONEXION (red bloqueada)"; echo "  [3] MODO EN LINEA (saldos, recibir, enviar)"; echo "  [4] EN LINEA - modo compatible"; echo "  [5] Comprobar integridad"; echo
 read -r -p "  Elegi (1-5): " op
 case "$op" in

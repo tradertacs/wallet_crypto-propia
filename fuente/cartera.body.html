@@ -5,7 +5,7 @@
   <div class="brand"><div class="mark" aria-hidden="true"></div><h1>Cartera HTF<small>Saldos · Recibir · Enviar</small></h1></div>
   <div class="tools">
     <span class="timer hidden" id="tmr" title="La sesión se cierra sola por inactividad">5:00</span>
-    <button class="ib ghost" id="privT" type="button" title="Ocultar / mostrar saldos (modo privado)" aria-label="Ocultar saldos" aria-pressed="false"></button>
+    <button class="ib ghost" id="privT" type="button" title="Tapar / destapar las wallets (modo privado)" aria-label="Tapar las wallets" aria-pressed="false"></button>
     <div class="pill lock" id="mode">BLOQUEADA</div>
   </div>
 </header>
@@ -66,6 +66,7 @@
   <div class="toolbar">
     <button id="refresh">↻ Actualizar</button><button id="tVer">✓ Verificar direcciones</button><button id="tSign2">Firmar sin conexión</button><button id="tBc2">Transmitir firmada</button>
     <span class="sp"></span>
+    <button id="hidBtn" class="hidden" type="button">Redes ocultas (0)</button>
     <label class="switch" style="margin:0"><input type="checkbox" id="onlyBal"> Solo con saldo</label>
     <button id="logout" class="danger">⏻ Cerrar sesión</button>
   </div>

@@ -3590,9 +3590,9 @@ function redraw() {
   drawCard($('preview'), cardData(S.net, vis), opts(withKey));
   placeVeil();
   const needEnc = S.keyMode === 'enc' && !S.encJson;
+  $('pwOpts').classList.toggle('hidden', !withKey); $('dlBackup').classList.toggle('hidden', !withKey);
   $('dlBackup').disabled = needEnc;
-  $('dlBackup').textContent = S.keyMode === 'enc' ? (needEnc ? 'PNG respaldo (primero cifrá)' : 'PNG respaldo cifrado') : 'PNG respaldo (clave visible)';
-  $('encBox').classList.toggle('hidden', S.keyMode !== 'enc');
+  $('dlBackup').textContent = S.keyMode === 'enc' ? (needEnc ? 'PNG paper wallet (primero cifrá)' : 'PNG paper wallet cifrado') : 'PNG paper wallet (clave visible)';
   const blocked = S.fresh && S.llave && !S.llSaved;
   $('saveDir').disabled = $('saveZip').disabled = !S.encJson || blocked;
   if (S.encJson && blocked) { $('saveOut').className = 'status'; $('saveOut').textContent = 'Falta un paso: guardá tu LLAVE 2FA (botón “Descargar llave” o “Ya la anoté”). Sin la llave no se puede enviar y no hay otra forma de recuperarla.'; }
@@ -3615,7 +3615,7 @@ function segment(id, key) {
 }
 segment('layout', 'layout'); segment('keyMode', 'keyMode');
 $('tag').oninput = redraw;
-$('showKey').onchange = redraw;
+$('showKey').onchange = () => { if (!$('showKey').checked && S.keyMode !== 'enc') { S.keyMode = 'enc'; document.querySelectorAll('#keyMode button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === 'enc')); } redraw(); };
 $('veil').onclick = () => {
   S.revealed = true; placeVeil(); clearTimeout(S.veilTimer);
   S.veilTimer = setTimeout(() => { S.revealed = false; placeVeil(); }, 20000);
@@ -3822,7 +3822,7 @@ function downloadCard(withKey) {
   cv.toBlob(b => { download(`htf-${S.net}-${netAddr().slice(NETS[S.net].fam === 'evm' ? 2 : 0, 8)}-${suf}.png`, b); cv.width = cv.height = 0; }, 'image/png');
 }
 $('dlShare').onclick = () => downloadCard(false);
-$('dlBackup').onclick = () => downloadCard(true);
+$('dlBackup').onclick = () => { if ($('showKey').checked) downloadCard(true); };
 const vaultName = () => S.kind === 'seed' ? `htf-boveda-${(S.encJson ? JSON.parse(S.encJson).address : S.addrs.evm.slice(2)).slice(0, 8).toLowerCase()}-${today()}.json` : `UTC--${new Date().toISOString().replace(/:/g, '-')}--${S.addrs.evm.slice(2).toLowerCase()}.json`;
 $('dlks').onclick = () => S.encJson && download(vaultName(), new Blob([S.encJson], { type: 'application/json' }));
 
@@ -3851,7 +3851,7 @@ async function buildFiles(onProgress) {
         lines.push(`${T.label.padEnd(10)} ${netAddr(id)}`);
         if (EXPL[id]) lines.push(`           saldo: ${EXPL[id]}${netAddr(id)}`);
         files.push({ name: `${pre}tarjetas-compartir/${id}.png`, data: await pngBytes(id, false) });
-        if (!T.tok) files.push({ name: `${pre}respaldos-cifrados/${id}.png`, data: await pngBytes(id, true) });
+        if (!T.tok && $('showKey').checked) files.push({ name: `${pre}paper-wallet-cifrado/${id}.png`, data: await pngBytes(id, true) });
         await new Promise(r => setTimeout(r, 0));
       }
       lines.push('');
